@@ -11,7 +11,7 @@ flowchart LR
     NginxService --> Nginx["Nginx Pod"]
     Nginx -->|Статика| Response["Ответ клиенту"]
     Nginx -->|PHP-запрос| PHP["PHP-FPM"]
-    PHP --> MySQL[("MySQL")]
+    PHP --> PG[("PostgreSQL 17")]
     PHP --> Redis[("Redis: PHP-сессии")]
 ~~~
 
@@ -41,7 +41,7 @@ Nginx находится внутри приложения и не заменя�
 - PHP-FPM выполняет приложение и возвращает результат Nginx;
 - Nginx отправляет ответ обратно через Ingress.
 
-MySQL и Telegram bot не публикуются как веб-страницы. К ним обращаются внутренние компоненты по Kubernetes Services и разрешённым правилам сети.
+PostgreSQL, Redis и Telegram bot не публикуются наружу как веб-страницы. К ним обращаются внутренние компоненты по Kubernetes Services и разрешённым правилам сети. PHP использует PDO pgsql и подключается к сервису `postgres`.
 
 ## Grafana — отдельный маршрут с дополнительной защитой
 

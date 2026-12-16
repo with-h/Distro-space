@@ -11,12 +11,14 @@
 | Node Exporter | Экспортирует показатели узла |
 | cAdvisor | Даёт метрики контейнеров через интеграцию кластера |
 | Nginx Exporter | Отдаёт метрики веб-сервера |
-| MySQL Exporter | Отдаёт метрики базы |
-| Blackbox Exporter | Проверяет доступность веб-целей и сервисов |
+| Blackbox Exporter | Проверяет HTTP-доступность сайта и TechSupport |
 
 Prometheus собирает данные из экспортёров и выполняет проверки доступности. Grafana читает Prometheus как источник данных; она не собирает метрики самостоятельно.
 
 Основные Kubernetes-компоненты мониторинга устанавливаются через Helm chart kube-prometheus-stack. Дополнительные экспортёры и правила проекта описаны отдельно в k3s/monitoring/ и шаблонах Ansible.
+
+> [!NOTE]
+> После миграции удалены MySQL Exporter, его ServiceMonitor, Secret и Probe `mysql-tcp`. PostgreSQL exporter пока не установлен: проверка БД выполняется через PHP PDO в Ansible и `scripts/health.py`. Это smoke-проверка подключения и таблиц, а не постоянный сбор внутренних метрик PostgreSQL.
 
 ## Поток алерта
 
@@ -72,7 +74,6 @@ Ansible меняет отдельный Pod только при изменени
 | Node Exporter | 1860 |
 | cAdvisor | 14282 |
 | Nginx Exporter | 12708 |
-| MySQL Exporter | 7362 |
 | Blackbox Exporter | 13659 |
 | Alertmanager | 13895 |
 | Prometheus | 3662 |
@@ -82,7 +83,16 @@ Ansible меняет отдельный Pod только при изменени
 
 Правила приложения находятся в [k3s/monitoring/distro-space-alerts.yaml](../../k3s/monitoring/distro-space-alerts.yaml), маршрутизация — в [k3s/monitoring/alertmanager-config.yml](../../k3s/monitoring/alertmanager-config.yml), Go-код бота — в [Alerts/TelegramAlertBot.go](../../Alerts/TelegramAlertBot.go).
 
-Алерты и сообщения о восстановлении отправляются на русском. Сейчас настроены правила для недоступности сайта и MySQL, проблем целей мониторинга, остановки контейнера и частых перезапусков.
+Алерты и сообщения о восстановлении отправляются на русском. Сейчас действует четыре правила приложения:
+
+| Правило | Условие |
+| --- | --- |
+| `SiteDown` | HTTP probe `distro-http` не проходит 1 минуту |
+| `MonitoringTargetDown` | Цель Nginx/Blackbox недоступна 2 минуты |
+| `ContainerDown` | Контейнер приложения (кроме Telegram) не готов 5 минут |
+| `ContainerRestarting` | Более двух перезапусков за 10 минут, условие сохраняется 2 минуты |
+
+`MySQLDown` удалён. Исторический дашборд MySQL (ID 7362) и старые временные ряды могут сохраняться в Grafana/Prometheus; они не являются действующими целями. Для проверки HTTP-проб используй `probe_success{job="distro-http"}`: ожидаются две цели со значением 1. Health-check в коммите `3c92f58` проверяет общий вектор `probe_success`, поэтому некорректная дополнительная probe тоже может вызвать отказ. См. [эксплуатацию](07-operations.md#prometheus-сообщает-targetdown).
 
 Локальные Go-тесты:
 

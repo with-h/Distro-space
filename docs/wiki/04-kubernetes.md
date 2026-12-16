@@ -8,7 +8,7 @@ k3s — облегчённый дистрибутив Kubernetes для упра
 
 ## Пространства имён
 
-- distro-space — сайт, PHP, MySQL и Telegram bot;
+- distro-space — сайт, PHP, PostgreSQL, Redis и Telegram bot;
 - monitoring — Prometheus, Grafana, Alertmanager и экспортёры;
 - kube-system — системные компоненты k3s, включая Traefik и DNS.
 
@@ -19,14 +19,14 @@ k3s — облегчённый дистрибутив Kubernetes для упра
 | Объект | Задача в Distro-space |
 | --- | --- |
 | Deployment | Управляет заменяемыми Pod Nginx, PHP и Telegram bot |
-| StatefulSet | Управляет MySQL и Redis с устойчивой идентичностью и хранилищем |
+| StatefulSet | Управляет PostgreSQL и Redis с устойчивой идентичностью и хранилищем |
 | Service | Находит Pod по label и предоставляет стабильное внутреннее имя |
 | Ingress | Описывает, куда направлять входящие веб-запросы |
-| PersistentVolumeClaim | Запрашивает постоянное хранилище для MySQL и Redis |
+| PersistentVolumeClaim | Запрашивает постоянное хранилище для PostgreSQL и Redis |
 | NetworkPolicy | Ограничивает, какие Pod могут обмениваться трафиком |
 | Kustomization | Собирает базовые YAML-ресурсы и подстановки образов |
 
-В базовых манифестах предусмотрены две реплики Nginx и по одной реплике PHP, MySQL, Redis и Telegram bot. Это состояние манифестов, а не обещание высокой доступности на случай отказа узла.
+В рабочем контуре две реплики Nginx, по одной PHP, PostgreSQL, Redis и включённого Telegram bot. Исходный отдельный манифест PostgreSQL имеет `replicas: 0` для безопасной подготовки; рабочая реплика была запущена отдельно во время миграции. Это не обеспечивает отказоустойчивость при отказе узла.
 
 ## Ресурсы приложения в k3s
 
@@ -62,17 +62,17 @@ erDiagram
         int telegrambotReplicas "1"
     }
     STATEFULSET {
-        string names "db, redis"
+        string names "postgres, redis"
         int replicas "1 each"
     }
     POD {
-        string names "nginx, php, telegrambot, db-0, redis-0"
+        string names "nginx, php, telegrambot, postgres-0, redis-0"
     }
     CONTAINER {
-        string names "nginx, php-fpm, telegrambot, mysql, redis"
+        string names "nginx, php-fpm, telegrambot, postgres, redis"
     }
     SERVICE {
-        string names "nginx, php, db, redis, telegrambot"
+        string names "nginx, php, postgres, redis, telegrambot"
         string type "ClusterIP"
     }
     INGRESS {
@@ -82,23 +82,26 @@ erDiagram
         string host "задаётся при развёртывании"
     }
     SECRET {
-        string names "mysql credentials, telegram bot credentials"
+        string names "postgres-secret, postgres-app-secret, redis-secret, telegrambot-secret"
     }
     PVC {
-        string names "db-data-db-0, redis-data-redis-0"
-        string size "5Gi MySQL, 1Gi Redis"
-        string storageClass "local-path"
+        string names "postgres-data-postgres-0, redis-data-redis-0"
+        string size "5Gi PostgreSQL, 1Gi Redis"
+        string storageClass "local-path-postgres, local-path"
     }
     IMAGE {
         string release "локальный тег или src-<content fingerprint>"
     }
 ~~~
 
-В локальных манифестах и на VPS могут использоваться разные имена образов: локальная VM работает с подготовленными локальными образами, а Deploy собирает и публикует для VPS образы с тегом на основе fingerprint исходников.
+В локальных манифестах и на VPS могут использоваться разные имена образов: локальная VM используется для разработки и offline-проверок, наличие локальных образов не обязательно, а Deploy собирает и публикует для VPS образы с тегом на основе fingerprint исходников.
 
 ## Как применяются манифесты
 
-В k3s/base/kustomization.yaml перечислены ресурсы приложения. Ansible формирует отдельный runtime Kustomization, подставляет целевые образы и применяет набор ресурсов. Базовые файлы остаются понятным источником конфигурации, а различия между локальной средой и VPS задаются при развёртывании.
+В [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml) перечислены ресурсы приложения без MySQL. Ansible формирует runtime Kustomization, дополнительно исключает старые MySQL-манифесты и подставляет целевые образы. PostgreSQL находится в отдельном [k3s/migration-postgres](../../k3s/migration-postgres/README.md); обычный Deploy проверяет готовность существующего StatefulSet, но не применяет заново его исходный манифест с нулём реплик.
+
+> [!WARNING]
+> Не применяй `k3s/migration-postgres` напрямую поверх production. Базовый шаблон предназначался для подготовки и может остановить рабочую БД. SymmetricDS после переноса масштабирован до нуля. Старый MySQL StatefulSet и Service удалены, PVC сохранён; удаление старых файлов YAML из overlay не удаляет ресурсы автоматически.
 
 Образы для VPS получают content fingerprint: если изменились только публичные страницы, выбирается Nginx-образ; если изменился PHP-код — PHP-образ; если изменился код Go-бота или его сборочные файлы — образ бота. Изменение одного компонента не должно менять fingerprint другого.
 
@@ -109,12 +112,12 @@ flowchart LR
     subgraph App["Namespace приложения"]
         Nginx["Nginx"]
         PHP["PHP"]
-        DB[("MySQL")]
+        DB[("PostgreSQL 17")]
         Redis[("Redis")]
         Bot["Telegram bot"]
         DNS["DNS-запросы приложений"]
         Deny["default-deny"]
-        DBPVC[("PVC MySQL")]
+        DBPVC[("PVC PostgreSQL")]
         RedisPVC[("PVC Redis")]
         Nginx --> PHP
         PHP --> DB
@@ -135,8 +138,6 @@ flowchart LR
     Traefik["Traefik"] --> Nginx
     NginxExporter["Nginx Exporter"] --> Nginx
     Blackbox --> Nginx
-    Blackbox --> DB
-    MySQLExporter["MySQL Exporter"] --> DB
     Alertmanager["Alertmanager"] -->|webhook| Bot
 ~~~
 
@@ -150,10 +151,8 @@ NetworkPolicy в `distro-space` по умолчанию закрывают вх�
 | monitoring / Nginx Exporter | distro-space / Nginx | Сбор метрик |
 | monitoring / Blackbox Exporter | distro-space / Nginx | Проверка доступности |
 | distro-space / Nginx | distro-space / PHP-FPM | Обработка PHP-запросов |
-| distro-space / PHP-FPM | distro-space / MySQL | Работа с данными |
+| distro-space / PHP-FPM | distro-space / PostgreSQL | Работа с данными (5432) |
 | distro-space / PHP-FPM | distro-space / Redis | Серверные сессии |
-| monitoring / MySQL Exporter | distro-space / MySQL | Сбор метрик |
-| monitoring / Blackbox Exporter | distro-space / MySQL | Проверка доступности |
 | monitoring / Alertmanager | distro-space / Telegram bot | Webhook алертов |
 | distro-space / PHP-FPM | distro-space / Telegram bot | События приложения |
 | distro-space / все поды | CoreDNS в kube-system | Разрешение имён |
@@ -162,24 +161,19 @@ Telegram bot может отправлять HTTPS-запросы на публ�
 
 NetworkPolicy ограничивает трафик подов приложения, но не заменяет firewall узла и правила доступа к NodePort. Namespace `monitoring` и `kube-system` этими политиками не изолируются. Исходящая почта из PHP сейчас не настроена.
 
-Файлы политик включены в [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml). Если применять их вручную, сначала добавь разрешающие правила, затем default deny:
+Файлы политик включены в [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml). При согласованной установке на новом стенде разрешающие правила применяются перед default-deny. Обычный production Deploy выполняет это через Ansible; для диагностики не меняй политики вручную:
 
 ~~~bash
 kubectl apply -f k3s/base/networkpolicy-allow.yaml
 kubectl apply -f k3s/base/networkpolicy-default-deny.yaml
 ~~~
 
-Удаление этих двух наборов правил возвращает namespace к прежнему состоянию без изоляции:
-
-~~~bash
-kubectl delete --ignore-not-found=true \
-  -f k3s/base/networkpolicy-default-deny.yaml \
-  -f k3s/base/networkpolicy-allow.yaml
-~~~
+> [!IMPORTANT]
+> В application overlay семь политик: шесть разрешающих и `default-deny`. Разрешение PHP → PostgreSQL задаётся `allow-postgres-from-php`. Политика `postgres-isolate` из отдельного контура не отменяет разрешения другой подходящей NetworkPolicy: разрешения складываются. `allow-mysql` исключена из исходников; отсутствие ранее созданного объекта на VPS отдельно не подтверждено. Не отключай default-deny при диагностике.
 
 ## Хранилище и перезапуски
 
-MySQL хранит данные на постоянном томе. Удаление или пересоздание Pod базы не должно само по себе означать удаление PVC. Не удаляй PVC при диагностике обычного сбоя.
+PostgreSQL хранит данные на PVC `postgres-data-postgres-0` (5 GiB, StorageClass `local-path-postgres`, reclaimPolicy Retain). StatefulSet сохраняет PVC при удалении и масштабировании. Startup/readiness проверяют версию схемы. Не удаляй PVC при диагностике; Retain не заменяет резервные копии или репликацию между узлами.
 
 Redis работает как StatefulSet с отдельным PVC `redis-data` и сохраняет изменения в AOF с `appendfsync everysec`. При отказе узла можно потерять до последней секунды записей; `local-path` привязан к узлу и не обеспечивает отказоустойчивую репликацию. Redis не публикуется наружу: NetworkPolicy разрешает входящие подключения только от PHP. Не удаляй PVC Redis при обычном обновлении приложения.
 

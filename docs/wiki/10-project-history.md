@@ -18,12 +18,12 @@ Distro-space начался с практики в колледже: PHP, CRUD, 
 
 ### Опорные коммиты
 
-- [17 июля — первая версия проекта](https://github.com/lootnick266-lgtm/Distro-space/commit/9340a3838a5a4b316fad22ac45ee694d1d2001af).
-- [18 июля — Prometheus, Grafana и экспортёры](https://github.com/lootnick266-lgtm/Distro-space/commit/761b4196672995c4e9fbeacae1c13eb7b840f8fd).
-- [19 июля — добавлен `.gitignore`](https://github.com/lootnick266-lgtm/Distro-space/commit/0378a8f553965c70ec6c7dbbf848364c3a01106b).
-- [19 июля — локальная конфигурация исключена из отслеживания](https://github.com/lootnick266-lgtm/Distro-space/commit/a7f9e20ed3bbb4a40344cd7354b9dcb88972a772).
-- [19 июля — настройки Compose переведены на переменные окружения](https://github.com/lootnick266-lgtm/Distro-space/commit/ae6619f9f4c75a1f9513a2226a300be396dcf8dd).
-- [21 июля — первые Telegram-оповещения](https://github.com/lootnick266-lgtm/Distro-space/commit/536ea83543076500a5481069d3db05302ccb30d9).
+- [17 июля — первая версия проекта](https://github.com/with-h/Distro-space/commit/9340a3838a5a4b316fad22ac45ee694d1d2001af).
+- [18 июля — Prometheus, Grafana и экспортёры](https://github.com/with-h/Distro-space/commit/761b4196672995c4e9fbeacae1c13eb7b840f8fd).
+- [19 июля — добавлен `.gitignore`](https://github.com/with-h/Distro-space/commit/0378a8f553965c70ec6c7dbbf848364c3a01106b).
+- [19 июля — локальная конфигурация исключена из отслеживания](https://github.com/with-h/Distro-space/commit/a7f9e20ed3bbb4a40344cd7354b9dcb88972a772).
+- [19 июля — настройки Compose переведены на переменные окружения](https://github.com/with-h/Distro-space/commit/ae6619f9f4c75a1f9513a2226a300be396dcf8dd).
+- [21 июля — первые Telegram-оповещения](https://github.com/with-h/Distro-space/commit/536ea83543076500a5481069d3db05302ccb30d9).
 
 ## Август 2026 — Go-бот, первые CI/CD и структура проекта
 
@@ -39,13 +39,13 @@ Go я выбрал из интереса к самому языку. Раньш�
 
 ### Опорные коммиты
 
-- [4 августа — первая версия Go-бота для VK](https://github.com/lootnick266-lgtm/Distro-space/commit/32df61a46fb323a3ca443d3a4cab020c81ab478c).
-- [5 августа — развитие бота и исправление алертов](https://github.com/lootnick266-lgtm/Distro-space/commit/6b1d2576412ab46acc0aada9f4795acfadff6da1).
-- [6 августа — первый workflow CI/CD](https://github.com/lootnick266-lgtm/Distro-space/commit/825293a0e9b5adf75f8839012787f44c17db1cb4).
-- [9 августа — конфигурация Loki](https://github.com/lootnick266-lgtm/Distro-space/commit/9946661e91458e50547d8422933e311708446cb4).
-- [15 августа — лицензия MIT](https://github.com/lootnick266-lgtm/Distro-space/commit/c125ec4aac1e9286ae8f68b16e4e7810754fe6e3).
-- [20 августа — упорядочивание конфигураций и удаление дубликатов классов](https://github.com/lootnick266-lgtm/Distro-space/commit/a04cfc9144e20401df4f90d255e361259f2278f4).
-- [21 августа — разделение публичных каталогов и обновление структуры](https://github.com/lootnick266-lgtm/Distro-space/commit/0ccd2d07627fee425b32cbaabe6bb87713ffe1ff).
+- [4 августа — первая версия Go-бота для VK](https://github.com/with-h/Distro-space/commit/32df61a46fb323a3ca443d3a4cab020c81ab478c).
+- [5 августа — развитие бота и исправление алертов](https://github.com/with-h/Distro-space/commit/6b1d2576412ab46acc0aada9f4795acfadff6da1).
+- [6 августа — первый workflow CI/CD](https://github.com/with-h/Distro-space/commit/825293a0e9b5adf75f8839012787f44c17db1cb4).
+- [9 августа — конфигурация Loki](https://github.com/with-h/Distro-space/commit/9946661e91458e50547d8422933e311708446cb4).
+- [15 августа — лицензия MIT](https://github.com/with-h/Distro-space/commit/c125ec4aac1e9286ae8f68b16e4e7810754fe6e3).
+- [20 августа — упорядочивание конфигураций и удаление дубликатов классов](https://github.com/with-h/Distro-space/commit/a04cfc9144e20401df4f90d255e361259f2278f4).
+- [21 августа — разделение публичных каталогов и обновление структуры](https://github.com/with-h/Distro-space/commit/0ccd2d07627fee425b32cbaabe6bb87713ffe1ff).
 
 ## Сентябрь 2026 — доработки и личная пауза
 
@@ -57,10 +57,10 @@ Go я выбрал из интереса к самому языку. Раньш�
 
 ### Опорные коммиты
 
-- [4 сентября — доработка отправки оповещений](https://github.com/lootnick266-lgtm/Distro-space/commit/e18199802e4ab7e1bd69ee76c3fa6711d87418c1).
-- [5 сентября — примеры конфигураций и документация](https://github.com/lootnick266-lgtm/Distro-space/commit/7f18c06d3343326da8058d0baaa1ddcafc948066).
-- [5 сентября — скрипт проверки зависимостей](https://github.com/lootnick266-lgtm/Distro-space/commit/075bc226d8ad79ae3e536c450b5e1f804ad9b9d6).
-- [7 сентября — обновление инструкции и скрипта подготовки](https://github.com/lootnick266-lgtm/Distro-space/commit/b3729fd45cec1d7a3e2eca30d8beb4b2923c82c7).
+- [4 сентября — доработка отправки оповещений](https://github.com/with-h/Distro-space/commit/e18199802e4ab7e1bd69ee76c3fa6711d87418c1).
+- [5 сентября — примеры конфигураций и документация](https://github.com/with-h/Distro-space/commit/7f18c06d3343326da8058d0baaa1ddcafc948066).
+- [5 сентября — скрипт проверки зависимостей](https://github.com/with-h/Distro-space/commit/075bc226d8ad79ae3e536c450b5e1f804ad9b9d6).
+- [7 сентября — обновление инструкции и скрипта подготовки](https://github.com/with-h/Distro-space/commit/b3729fd45cec1d7a3e2eca30d8beb4b2923c82c7).
 
 ## Октябрь 2026 — возвращение к проекту и начало перехода на k3s
 
@@ -74,11 +74,11 @@ Go я выбрал из интереса к самому языку. Раньш�
 
 ### Опорные коммиты
 
-- [7 октября — небольшое обновление проекта после паузы](https://github.com/lootnick266-lgtm/Distro-space/commit/02a8c48c42ed5d873cd88bd091f20733c3cfe176).
-- [26 октября — начало перехода на k3s](https://github.com/lootnick266-lgtm/Distro-space/commit/5aada634afc3a0d08fa1d8570d70e8a2ad07c557).
-- [27 октября — базовые Kubernetes-манифесты](https://github.com/lootnick266-lgtm/Distro-space/commit/8f272f67674a0c4eca63a1a07c0919a6696b7d4c).
-- [28 октября — MySQL StatefulSet и ресурсы бота](https://github.com/lootnick266-lgtm/Distro-space/commit/c3cb2a28e54b74069454d26aa63727f11ca3441a).
-- [28 октября — мониторинг в k3s](https://github.com/lootnick266-lgtm/Distro-space/commit/3eb8e298e3de8897f742114c75591069a3dd2482).
+- [7 октября — небольшое обновление проекта после паузы](https://github.com/with-h/Distro-space/commit/02a8c48c42ed5d873cd88bd091f20733c3cfe176).
+- [26 октября — начало перехода на k3s](https://github.com/with-h/Distro-space/commit/5aada634afc3a0d08fa1d8570d70e8a2ad07c557).
+- [27 октября — базовые Kubernetes-манифесты](https://github.com/with-h/Distro-space/commit/8f272f67674a0c4eca63a1a07c0919a6696b7d4c).
+- [28 октября — MySQL StatefulSet и ресурсы бота](https://github.com/with-h/Distro-space/commit/c3cb2a28e54b74069454d26aa63727f11ca3441a).
+- [28 октября — мониторинг в k3s](https://github.com/with-h/Distro-space/commit/3eb8e298e3de8897f742114c75591069a3dd2482).
 
 ## Ноябрь 2026 — от Kubernetes-MVP к автоматизации VPS
 
@@ -104,22 +104,22 @@ Ansible постепенно взял на себя подготовку сер�
 
 ### Опорные коммиты
 
-- [1 ноября — отметка о завершении курсового MVP](https://github.com/lootnick266-lgtm/Distro-space/commit/6b27065639e2a41a72721d28743b6cd0443d89af).
-- [18 ноября — возвращены экспортёры](https://github.com/lootnick266-lgtm/Distro-space/commit/586d847448e179b35d2705e5f79eb12cd214536a).
-- [18 ноября — восстановлены и доработаны оповещения](https://github.com/lootnick266-lgtm/Distro-space/commit/a770802b1d2c3e5e992eb17b28bdb26d9f9f8603).
-- [19 ноября — NetworkPolicy](https://github.com/lootnick266-lgtm/Distro-space/commit/de739b208d0bb9e69f1af538f7174f6eb8f63c0a).
-- [19 ноября — локальные проверки и workflow Checks](https://github.com/lootnick266-lgtm/Distro-space/commit/88eaaa6ab18b244a55fd0c3226ab3bab6a3eddb4).
-- [19 ноября — health-check работающего кластера](https://github.com/lootnick266-lgtm/Distro-space/commit/51d671db8cfa4c0e20f739f3055e17b6f3c05e7f).
-- [19 ноября — интеграционные проверки NetworkPolicy](https://github.com/lootnick266-lgtm/Distro-space/commit/b5ff177ea21f1c7091c2fac0ae7cfef398dbdf9f).
-- [19 ноября — Ansible для развёртывания](https://github.com/lootnick266-lgtm/Distro-space/commit/7ad851fe741b7a6d806166523b8690547771a9e0).
-- [20 ноября — расширение автоматизации сервера и сборки](https://github.com/lootnick266-lgtm/Distro-space/commit/58ffe71b62697d9d1b154b6f9cfe39099937e56d).
-- [20 ноября — update-only автодеплой](https://github.com/lootnick266-lgtm/Distro-space/commit/b9e5b9ce114f5d52862822a4d6a237734b82f674).
-- [21 ноября — переход Go-бота с VK на Telegram](https://github.com/lootnick266-lgtm/Distro-space/commit/254e2d6fc18ddcd14348ce4ffad6bc4938b78efc).
-- [22 ноября — защита доступа к Grafana](https://github.com/lootnick266-lgtm/Distro-space/commit/5b5d4c40b8b5060cb54bc588beb683b1e37b85fb).
-- [24 ноября — выборочная сборка по fingerprint исходников](https://github.com/lootnick266-lgtm/Distro-space/commit/8e7d0bd7732e69b811c8c9351e3025f67111d8c0).
-- [25 ноября — переработка интерфейса](https://github.com/lootnick266-lgtm/Distro-space/commit/bf0c82439c163298d22a5cac57945e2ba5d8f48a).
+- [1 ноября — отметка о завершении курсового MVP](https://github.com/with-h/Distro-space/commit/6b27065639e2a41a72721d28743b6cd0443d89af).
+- [18 ноября — возвращены экспортёры](https://github.com/with-h/Distro-space/commit/586d847448e179b35d2705e5f79eb12cd214536a).
+- [18 ноября — восстановлены и доработаны оповещения](https://github.com/with-h/Distro-space/commit/a770802b1d2c3e5e992eb17b28bdb26d9f9f8603).
+- [19 ноября — NetworkPolicy](https://github.com/with-h/Distro-space/commit/de739b208d0bb9e69f1af538f7174f6eb8f63c0a).
+- [19 ноября — локальные проверки и workflow Checks](https://github.com/with-h/Distro-space/commit/88eaaa6ab18b244a55fd0c3226ab3bab6a3eddb4).
+- [19 ноября — health-check работающего кластера](https://github.com/with-h/Distro-space/commit/51d671db8cfa4c0e20f739f3055e17b6f3c05e7f).
+- [19 ноября — интеграционные проверки NetworkPolicy](https://github.com/with-h/Distro-space/commit/b5ff177ea21f1c7091c2fac0ae7cfef398dbdf9f).
+- [19 ноября — Ansible для развёртывания](https://github.com/with-h/Distro-space/commit/7ad851fe741b7a6d806166523b8690547771a9e0).
+- [20 ноября — расширение автоматизации сервера и сборки](https://github.com/with-h/Distro-space/commit/58ffe71b62697d9d1b154b6f9cfe39099937e56d).
+- [20 ноября — update-only автодеплой](https://github.com/with-h/Distro-space/commit/b9e5b9ce114f5d52862822a4d6a237734b82f674).
+- [21 ноября — переход Go-бота с VK на Telegram](https://github.com/with-h/Distro-space/commit/254e2d6fc18ddcd14348ce4ffad6bc4938b78efc).
+- [22 ноября — защита доступа к Grafana](https://github.com/with-h/Distro-space/commit/5b5d4c40b8b5060cb54bc588beb683b1e37b85fb).
+- [24 ноября — выборочная сборка по fingerprint исходников](https://github.com/with-h/Distro-space/commit/8e7d0bd7732e69b811c8c9351e3025f67111d8c0).
+- [25 ноября — переработка интерфейса](https://github.com/with-h/Distro-space/commit/bf0c82439c163298d22a5cac57945e2ba5d8f48a).
 
-## Декабрь 2026 — сессии, безопасность и эксплуатация
+## Декабрь 2026 — сессии, безопасность, эксплуатация и переход на PostgreSQL
 
 ### Интерфейс, workflow и wiki
 
@@ -149,30 +149,85 @@ Ansible постепенно взял на себя подготовку сер�
 
 В Ansible добавлены настройка входа по SSH только по ключам и установка постоянных уведомлений об открытии SSH-сессий через существующего Telegram-бота. Для уведомлений предусмотрены локальная очередь и systemd-таймер; первичная установка и последующий Deploy используют эти задачи.
 
+### 11 декабря — подготовка миграции MySQL → PostgreSQL 17
+
+**11 декабря** я обновил корневой README, лицензию и документацию по развёртыванию. В wiki появилась отдельная страница с историей развития проекта, а затем и [документация миграции](migration.md).
+
+Следующей большой задачей стал переход с MySQL на PostgreSQL 17. Здесь уже требовалось не просто заменить базу данных в манифестах, а перенести существующие данные работающего приложения, адаптировать PHP-код и сохранить возможность восстановления при проблемах.
+
+Вечером появились интеграционные проверки PostgreSQL в CI, отдельный каталог `k3s/migration-postgres` и SQL-схема. До развёртывания пришлось доработать проверки локали, workflow и конфигурацию контейнера с учётом Trivy.
+
+### 12 декабря — PostgreSQL и репликация данных
+
+После полуночи работа продолжилась с Ansible: появились отдельные сценарии развёртывания и запуска PostgreSQL, шаблоны секретов и ролей, проверки хранилища и аутентификации. Для MySQL была добавлена автоматизация резервного копирования через systemd. Развёртывание PostgreSQL вынесено в отдельный workflow GitHub Actions.
+
+На этом этапе MySQL ещё оставался рабочей базой приложения. При подготовке PostgreSQL пришлось несколько раз возвращаться к проверкам прав доступа, шаблонам Jinja и health-check.
+
+Для переноса данных я использовал **SymmetricDS**. В репозитории появились его Kubernetes-ресурсы, отдельный образ, настройки сетевого доступа и Ansible-задачи для конфигурации двух движков репликации. После их запуска продолжились исправления конфигурации и начальная загрузка данных.
+
+Параллельно была адаптирована работа PHP с базой через PDO: обновились образы PHP, классы доступа к данным, API, журнал администратора, экспорт резервных копий и очистка истории чатов. Были доработаны тесты истории и срока хранения сообщений.
+
+### 12 декабря — переключение приложения и завершение миграции
+
+Утром приложение было переключено на PostgreSQL. В конфигурации PHP появились параметры подключения к новой базе и отдельный секрет приложения, а в Ansible — автоматизация резервного копирования PostgreSQL. Были обновлены CI, health-check и проверки развёртывания.
+
+После переноса данных MySQL был выведен из рабочего контура. Его StatefulSet и Service удалены, а PVC сохранён. SymmetricDS после завершения переноса остановлен. Из мониторинга и проверок убраны зависимости от MySQL, включая экспортёр, TCP-пробу и связанные правила оповещений.
+
+Последние исправления касались NetworkPolicy и их проверки в Ansible. К **10:07 по московскому времени** появился финальный коммит `3c92f58`. Миграция завершилась **12 декабря 2026 года**; PostgreSQL 17 стал единственной рабочей базой данных сайта, Redis продолжил использоваться для PHP-сессий.
+
+От первого коммита по миграции до финального исправления прошло около 15 часов по истории Git. Это интервал между коммитами, а не измерение чистого времени работы; в сообщениях последних коммитов я отмечал около 12 часов работы над миграцией.
+
+### 16 декабря — завершение документации
+
+После миграции я вернулся к документации: оформил итоговую историю перехода, актуализировал описание стека в README и добавил в планы саморазвёртывание проекта с помощью единого Bash-скрипта до работоспособного состояния. Работа приложения с новой базой подтверждалась в том числе появлением новых записей в журнале входов после перехода.
+
+Подробная последовательность действий, возникшие ошибки, резервные копии и итоговые проверки вынесены в [историю миграции MySQL → PostgreSQL 17](migration.md). Изменения документации от 16 декабря описаны по фактически выполненной работе, но ещё не входят в приведённую ниже историю опубликованных коммитов.
+
 ### Опорные коммиты
 
-- [2 декабря — дальнейшая доработка UI](https://github.com/lootnick266-lgtm/Distro-space/commit/e2a0aa1ef4cf3375f9c2b003f4638c6af05e1dbd).
-- [2 декабря — объединение проверок и Deploy в одном workflow](https://github.com/lootnick266-lgtm/Distro-space/commit/7f6421357f7a170867ddf929600cf58427f9728a).
-- [3 декабря — уведомления о входе администратора](https://github.com/lootnick266-lgtm/Distro-space/commit/9c50bb410b9ebc76a7523f3a7886dede1ff1f0d2).
-- [3 декабря — страницы технической wiki](https://github.com/lootnick266-lgtm/Distro-space/commit/07e77d289283fa5ea2c8c8712ca8061f0a67a209).
-- [3 декабря — Semgrep и Checkov в CI](https://github.com/lootnick266-lgtm/Distro-space/commit/5d92034c9e509d15f123e7717ded1042a279c70d).
-- [4 декабря — доработка сессий и CSRF-защиты](https://github.com/lootnick266-lgtm/Distro-space/commit/e999ff50a3513fd31984a4bc0d30f81fa01e0116).
-- [6 декабря — просмотр данных в админ-панели](https://github.com/lootnick266-lgtm/Distro-space/commit/6037633674fb6e807078920f85a55533e655a834).
-- [6 декабря — добавлен Redis](https://github.com/lootnick266-lgtm/Distro-space/commit/02a91e9846fd73a5577bc3a78a148f5dccaf923d).
-- [6 декабря — credentials Redis и настройки деплоя](https://github.com/lootnick266-lgtm/Distro-space/commit/9453c1ae282b7282087967f5d2f52fb107342cc3).
-- [7 декабря — общий модуль сессий и защита от XSS](https://github.com/lootnick266-lgtm/Distro-space/commit/f75dd50fddf4028976bb69a5665fc3ab9d353426).
-- [7 декабря — история чата и автоматическая очистка](https://github.com/lootnick266-lgtm/Distro-space/commit/c7feb6f21a7b8cb1031bd59739bd9bad79809747).
-- [7 декабря — расширение проверок IaC и подготовка runtime-конфигураций](https://github.com/lootnick266-lgtm/Distro-space/commit/e0c3ced7339222e6bf58284d8b759e57a11f7bc5).
-- [7 декабря — обновление образов, прав контейнеров и smoke-проверок](https://github.com/lootnick266-lgtm/Distro-space/commit/628c899f2ebb4215b454a5487e21e1bf3bf5533f).
-- [10 декабря — журнал входов и чатов, доработка очистки](https://github.com/lootnick266-lgtm/Distro-space/commit/b0b257963fdd90a51163773f3667b401254208e5).
-- [10 декабря — SSH-доступ по ключам, уведомления и документация](https://github.com/lootnick266-lgtm/Distro-space/commit/0cc9dd9c9035916abd52fe00a87359bbb4a6ad33).
+- [2 декабря — дальнейшая доработка UI](https://github.com/with-h/Distro-space/commit/e2a0aa1ef4cf3375f9c2b003f4638c6af05e1dbd).
+- [2 декабря — объединение проверок и Deploy в одном workflow](https://github.com/with-h/Distro-space/commit/7f6421357f7a170867ddf929600cf58427f9728a).
+- [3 декабря — уведомления о входе администратора](https://github.com/with-h/Distro-space/commit/9c50bb410b9ebc76a7523f3a7886dede1ff1f0d2).
+- [3 декабря — страницы технической wiki](https://github.com/with-h/Distro-space/commit/07e77d289283fa5ea2c8c8712ca8061f0a67a209).
+- [3 декабря — Semgrep и Checkov в CI](https://github.com/with-h/Distro-space/commit/5d92034c9e509d15f123e7717ded1042a279c70d).
+- [4 декабря — доработка сессий и CSRF-защиты](https://github.com/with-h/Distro-space/commit/e999ff50a3513fd31984a4bc0d30f81fa01e0116).
+- [6 декабря — просмотр данных в админ-панели](https://github.com/with-h/Distro-space/commit/6037633674fb6e807078920f85a55533e655a834).
+- [6 декабря — добавлен Redis](https://github.com/with-h/Distro-space/commit/02a91e9846fd73a5577bc3a78a148f5dccaf923d).
+- [6 декабря — credentials Redis и настройки деплоя](https://github.com/with-h/Distro-space/commit/9453c1ae282b7282087967f5d2f52fb107342cc3).
+- [7 декабря — общий модуль сессий и защита от XSS](https://github.com/with-h/Distro-space/commit/f75dd50fddf4028976bb69a5665fc3ab9d353426).
+- [7 декабря — история чата и автоматическая очистка](https://github.com/with-h/Distro-space/commit/c7feb6f21a7b8cb1031bd59739bd9bad79809747).
+- [7 декабря — расширение проверок IaC и подготовка runtime-конфигураций](https://github.com/with-h/Distro-space/commit/e0c3ced7339222e6bf58284d8b759e57a11f7bc5).
+- [7 декабря — обновление образов, прав контейнеров и smoke-проверок](https://github.com/with-h/Distro-space/commit/628c899f2ebb4215b454a5487e21e1bf3bf5533f).
+- [10 декабря — журнал входов и чатов, доработка очистки](https://github.com/with-h/Distro-space/commit/b0b257963fdd90a51163773f3667b401254208e5).
+- [10 декабря — SSH-доступ по ключам, уведомления и документация](https://github.com/with-h/Distro-space/commit/0cc9dd9c9035916abd52fe00a87359bbb4a6ad33).
+
+- [11 декабря — обновление README, лицензии и истории проекта](https://github.com/with-h/Distro-space/commit/4f99b43).
+- [11 декабря — начало документирования миграции](https://github.com/with-h/Distro-space/commit/7f3f46b).
+- [11 декабря — интеграционные проверки PostgreSQL](https://github.com/with-h/Distro-space/commit/967f442).
+- [11 декабря — манифесты и схема PostgreSQL](https://github.com/with-h/Distro-space/commit/79d2962).
+- [12 декабря — интеграция PostgreSQL в Ansible](https://github.com/with-h/Distro-space/commit/69f52c2).
+- [12 декабря — запуск PostgreSQL и настройка ролей](https://github.com/with-h/Distro-space/commit/8d03327).
+- [12 декабря — автоматизация резервного копирования MySQL](https://github.com/with-h/Distro-space/commit/81b4757).
+- [12 декабря — проверки хранилища и аутентификации](https://github.com/with-h/Distro-space/commit/9fd0210).
+- [12 декабря — отдельный workflow миграции](https://github.com/with-h/Distro-space/commit/5d6c7cc).
+- [12 декабря — доработка health-check](https://github.com/with-h/Distro-space/commit/9f003d9).
+- [12 декабря — интеграция SymmetricDS](https://github.com/with-h/Distro-space/commit/a547c13).
+- [12 декабря — сборка образа SymmetricDS](https://github.com/with-h/Distro-space/commit/6c3809d).
+- [12 декабря — конфигурация движков репликации](https://github.com/with-h/Distro-space/commit/1d99217).
+- [12 декабря — адаптация PHP и PDO](https://github.com/with-h/Distro-space/commit/973c207).
+- [12 декабря — запуск движков SymmetricDS](https://github.com/with-h/Distro-space/commit/c9f2b1c).
+- [12 декабря — доработка конфигурации репликации](https://github.com/with-h/Distro-space/commit/ff58a93).
+- [12 декабря — переключение приложения и резервное копирование PostgreSQL](https://github.com/with-h/Distro-space/commit/dce6a91).
+- [12 декабря — вывод MySQL из рабочего контура](https://github.com/with-h/Distro-space/commit/c5749d5).
+- [12 декабря — очистка мониторинга MySQL](https://github.com/with-h/Distro-space/commit/fbc7053).
+- [12 декабря — финальные исправления NetworkPolicy и Ansible](https://github.com/with-h/Distro-space/commit/3c92f58).
 
 ## О хронологии
 
-Страница обновлена **11 декабря 2026 года** по 112 коммитам, доступным в истории ветки `main`, от `9340a38` до `0cc9dd9`. Даты приведены по времени Москвы на основе дат авторства коммитов.
+Страница обновлена **16 декабря 2026 года** по 150 коммитам, доступным в истории ветки `origin/main`, от `9340a38` до `3c92f58` (12 декабря 2026 года, 10:07:44 по Москве). После предыдущей редакции истории добавилось 38 коммитов. Даты приведены по времени Москвы на основе дат авторства коммитов.
 
 История колледжной практики, переход интереса от системного администрирования к DevOps, причины выбора технологий и личная пауза описаны со слов автора. Изменения кода и конфигураций подтверждаются ссылками на коммиты; наличие коммита само по себе не подтверждает успешный деплой на VPS.
 
-Полная история: [коммиты ветки main](https://github.com/lootnick266-lgtm/Distro-space/commits/main/).
+Полная история: [коммиты ветки main](https://github.com/with-h/Distro-space/commits/main/).
 
 [Вернуться к разделам wiki](README.md)

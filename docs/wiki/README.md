@@ -1,69 +1,55 @@
-# Wiki проекта Distro-space
+# PostgreSQL: инфраструктура и жизненный цикл
 
-Эта Wiki разбирает проект снизу вверх: сначала то, что видит посетитель, затем обработку запросов, хранение данных, Kubernetes, мониторинг и доставку изменений. Она описывает текущие файлы репозитория и не заменяет конфигурацию окружения.
+> [!IMPORTANT]
+> С 12 декабря 2026 года PostgreSQL 17 — единственная рабочая СУБД Distro-space. Этот каталог сохранил название `migration-postgres`, поскольку инфраструктура создавалась отдельно во время переноса MySQL → PostgreSQL. История переноса: [migration.md](../../docs/wiki/migration.md).
 
-В документе намеренно нет реальных адресов, значений секретов и числовых портов. Ссылки на файлы ведут к исходникам, где описаны соответствующие компоненты.
+## Состав
 
-## Карта проекта
-
-~~~mermaid
-flowchart TD
-    B["Браузер"] --> CF["Cloudflare: внешний прокси"]
-    CF --> TR["Traefik: вход в кластер"]
-    TR --> ING["Kubernetes Ingress"]
-    ING --> NG["Nginx"]
-    NG --> UI["HTML, CSS, JavaScript"]
-    NG --> PHP["PHP-FPM и PHP API"]
-    UI --> PHP
-    PHP --> DB[("MySQL")]
-    PHP --> REDIS[("Redis: PHP-сессии")]
-    PHP --> CHAT["ChatBot и KnowledgeBase"]
-    CHAT --> DB
-    PHP -->|успешный вход администратора| BOT["Telegram bot"]
-    DB --> LOG["logs: история действий"]
-    PR["Prometheus"] -->|сбор метрик| EX["Экспортёры и проверки доступности"]
-    EX --> PR
-    PR -->|правила оповещений| AM["Alertmanager"]
-    PR -->|источник данных| GF["Grafana"]
-    TR --> GATE["Фильтр доступа и PHP ForwardAuth"]
-    GATE --> GF
-    AM --> BOT
-    BOT --> TG["Telegram Bot API"]
-
-    GH["GitHub Actions"] --> CHECK["Checks"]
-    CHECK --> DEP["Deploy job"]
-    DEP --> ANS["Ansible"]
-    ANS --> BUILD["Buildah: образы по fingerprint исходников"]
-    BUILD --> REG["GHCR"]
-    ANS --> K3S["k3s: Kubernetes-ресурсы"]
-    REG --> K3S
-~~~
-
-## Страницы Wiki
-
-| Раздел | Что объясняет |
+| Ресурс | Назначение |
 | --- | --- |
-| [Браузер и frontend](01-frontend.md) | HTML, CSS, JavaScript, страницы сайта и авторизация в интерфейсе |
-| [Входящий трафик](02-edge-and-routing.md) | Cloudflare, Traefik, Ingress и Nginx |
-| [PHP и данные](03-application-and-data.md) | PHP-FPM, API, сессии, чат, MySQL и связи таблиц |
-| [Kubernetes](04-kubernetes.md) | k3s, объекты приложения, сети, хранилище и ограничения |
-| [Мониторинг](05-monitoring.md) | Prometheus, Grafana, Alertmanager, экспортёры и Telegram bot |
-| [Сборка и доставка](06-build-and-deploy.md) | проверки, GitHub Actions, Ansible, Buildah и образы |
-| [Эксплуатация и разбор ошибок](07-operations.md) | как читать симптомы, проверять слой сбоя и планировать изменения |
+| `postgres.yaml` | StorageClass, Service, StatefulSet и отдельная изолирующая NetworkPolicy |
+| `schema.sql` | Начальная PostgreSQL-схема, идентичная корневому `pgdb.sql` |
+| `kustomization.yaml` | Рендер ресурсов и ConfigMap начальной схемы |
 
-## Как читать схему
+StatefulSet `postgres` использует официальный образ PostgreSQL 17.12 Bookworm, закреплённый digest. Service `postgres` доступен внутри namespace `distro-space` на 5432. Рабочий PVC `postgres-data-postgres-0` (5 GiB) использует StorageClass `local-path-postgres` с reclaimPolicy Retain. Политика сохранения PVC при масштабировании и удалении StatefulSet установлена в Retain. Это не заменяет резервные копии.
 
-Запрос страницы идёт от браузера через внешний прокси, Traefik и Ingress к Nginx. Nginx отдаёт статические файлы либо передаёт PHP-запрос PHP-FPM. PHP работает с MySQL, хранит серверные сессии в Redis и при необходимости вызывает чат-логику или Telegram bot.
+## Подготовительный манифест и работающий экземпляр
 
-Отдельно работает контур наблюдаемости: Prometheus собирает метрики, Grafana показывает их, Alertmanager направляет сработавшие правила боту, а бот отправляет сообщения в Telegram. Успешный вход администратора также попадает в базу и становится событием для бота.
+Исходный StatefulSet имеет `replicas: 0` как предохранитель для **первичной подготовки**, а в production PostgreSQL работает в одной реплике. Ansible `postgres.yml` создаёт подготовительные ресурсы только при явном разрешении и отказывается перезаписывать существующее хранилище. Отдельный `postgres-start.yml` проверяет ресурсы, защиту PVC, Secret, версию схемы и роли перед подтверждением запуска; режимы `start` и `resume` задаются явно. При ошибке этот подготовительный сценарий может остановить экземпляр.
 
-GitHub Actions проверяет изменения и запускает Ansible Deploy для подходящего commit. Ansible собирает только образы, чьи исходники изменились, и обновляет Kubernetes-ресурсы. Первичная установка и обычный update — разные сценарии.
+> [!CAUTION]
+> Не запускай эти процедуры и не применяй исходный Kustomization поверх работающего production PostgreSQL без отдельного плана обслуживания. Повторный обычный application Deploy только проверяет, что PostgreSQL уже готов, а не повторяет его первичную инициализацию. Подготовительные сообщения playbook о том, что MySQL остаётся primary, относятся к исходному сценарию миграции.
 
-## Что в проекте не является текущим runtime
+## Секреты и права
 
-Docker Compose сохранён как материал раннего этапа, но активная среда развёртывания — k3s. Redis используется как серверное хранилище PHP-сессий. Terraform, ORM и RabbitMQ не входят в текущий стек.
+| Secret | Назначение |
+| --- | --- |
+| `postgres-secret` | POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB для PostgreSQL |
+| `postgres-app-secret` | DB_USER и DB_PASS для PHP |
 
-Папка docs содержит также иллюстрации и примеры конфигураций. Если картинка и текст расходятся с исходниками, ориентируйся на актуальные манифесты и Ansible-шаблоны.
+Имя рабочей БД — `chatbot_support`; PHP подключается как `distro_app` через PDO pgsql. Отдельные роли `distro_pg_admin` и `distro_repl` использовались для администрирования и переноса. Пароли передаются через Ansible Vault/GitHub Secrets, а не хранятся в Git. Изменение Secret само по себе не изменяет пароль существующей SQL-роли.
 
-- [Проверки безопасности и runtime-защита](08-security-scanning.md)
-- [План обновления k3s](09-k3s-upgrade-plan.md)
+Входящий доступ от PHP разрешён политикой `allow-postgres-from-php` основного overlay; NetworkPolicy действуют совместно. Публичный порт базы отсутствует.
+
+## Проверки без изменения кластера
+
+На VM из корня репозитория:
+
+```bash
+kubectl kustomize k3s/migration-postgres
+cmp pgdb.sql k3s/migration-postgres/schema.sql
+bash scripts/check.sh --only postgres
+```
+
+При отсутствии локального Docker/образа PostgreSQL integration check пропускается; в GitHub Actions он обязателен. Инициализация `schema.sql` выполняется только для пустого pgdata. Изменение SQL-файла не изменяет существующую схему.
+
+На VPS — команды просмотра:
+
+```bash
+sudo k3s kubectl -n distro-space get sts postgres
+sudo k3s kubectl -n distro-space get pvc postgres-data-postgres-0
+sudo k3s kubectl -n distro-space get svc postgres
+sudo k3s kubectl get storageclass local-path-postgres
+```
+
+Не удаляй PVC для повторной инициализации PostgreSQL. Для резервного копирования и восстановления см. [эксплуатацию](../../docs/wiki/07-operations.md#резервное-копирование-postgresql); для основного Deploy — [сборку и развёртывание](../../docs/wiki/06-build-and-deploy.md).
