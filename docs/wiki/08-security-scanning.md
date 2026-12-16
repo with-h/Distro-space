@@ -116,7 +116,7 @@ PHP обновлён до 8.2.36 на официальной Alpine 3.24. На �
 
 nginx использует официальный Alpine-вариант 1.31.3 с обновлением пакетов ОС и отдельным основным конфигом. PID и временные файлы направлены во временный writable-каталог. Внутренний listener стал непривилегированным; контейнер, Service, probes и входящая NetworkPolicy согласованы между собой. Внешний маршрут и адрес exporter через Service сохраняются.
 
-Go в сборках бота и CI обновлён до 1.26.10. Runtime бота остаётся distroless с числовым non-root пользователем.
+Go в сборках бота и CI обновлён до 1.26.12. Runtime бота остаётся distroless с числовым non-root пользователем.
 
 Для трёх Deployments включены runAsNonRoot, RuntimeDefault seccomp, запрет privilege escalation, drop ALL capabilities и read-only root filesystem. Для PHP/nginx добавлены временные emptyDir с правами группы; существующие PVC БД не меняются. Init-контейнер PHP получает те же ограничения.
 

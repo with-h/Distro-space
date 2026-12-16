@@ -1,4 +1,4 @@
-FROM docker.io/library/golang:1.26.10-alpine3.24 AS build
+FROM docker.io/library/golang:1.26.12-alpine3.24 AS build
 WORKDIR /app
 COPY Alerts/go.mod Alerts/go.sum ./
 RUN go mod download
