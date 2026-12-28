@@ -26,6 +26,7 @@
 <summary>📑 Содержание</summary>
 
 - [О проекте](#о-проекте)  
+- [Доступность сайта](#доступность-сайта)  
 - [Окружение и ограничения](#окружение-и-ограничения)  
 - [Текущий стек](#текущий-стек)  
 - [Структура репозитория](#структура-репозитория)  
@@ -42,6 +43,21 @@
 > **Посмотреть наглядно:** [distro-space.xyz](https://distro-space.xyz)
 >
 > [Устройство проекта → Wiki](docs/wiki/README.md)
+
+## Доступность сайта
+
+<div align="center">
+  <a href="https://distro-space.xyz/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/with-h/Distro-space/uptime-data/status-dark.svg">
+      <img src="https://raw.githubusercontent.com/with-h/Distro-space/uptime-data/status-light.svg" alt="Distro-space — доступность сайта и время ответа" width="920">
+    </picture>
+  </a>
+</div>
+
+Публичный HTTPS-мониторинг через Cloudflare: проверка главной страницы каждые 5 минут (по расписанию GitHub Actions), история за 90 дней и среднее время ответа за последние 24 часа.
+Аптайм рассчитывается по результатам достоверных проверок, а не по непрерывному времени; пропуски и блокировки мониторинга не считаются успешными проверками. Покрытие показывает долю достоверных измерений за 90 дней.
+[История измерений](https://github.com/with-h/Distro-space/blob/uptime-data/history.json) · [Workflow мониторинга](.github/workflows/uptime.yml)
 
 ## Окружение и ограничения
 

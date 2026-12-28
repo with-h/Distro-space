@@ -1,0 +1,59 @@
+name: Website uptime
+
+on:
+  schedule:
+    # Every five minutes, avoiding the busiest minute at the top of the hour.
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-uptime-data
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Open isolated data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/uptime-data"
+          ref='refs/heads/uptime-data'
+          # An empty successful ls-remote means the branch does not exist yet.
+          remote_ref=$(git ls-remote --heads origin "$ref")
+          if [[ -n "$remote_ref" ]]; then
+            git fetch --no-tags origin "$ref:refs/remotes/origin/uptime-data"
+            git worktree add --detach "$dest" refs/remotes/origin/uptime-data
+          else
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan uptime-data
+          fi
+
+      - name: Check public HTTPS and render status cards
+        run: python3 scripts/generate_status.py --output "$RUNNER_TEMP/uptime-data"
+
+      - name: Publish history and SVGs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/uptime-data"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add history.json status-light.svg status-dark.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m 'chore: update public uptime status'
+          git push origin HEAD:refs/heads/uptime-data
