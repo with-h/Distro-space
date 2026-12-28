@@ -3,7 +3,7 @@ name: Website uptime
 on:
   schedule:
     # Every five minutes, avoiding the busiest minute at the top of the hour.
-    - cron: '3-58/5 * * * *'
+    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
   workflow_dispatch:
 
 permissions:
