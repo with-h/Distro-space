@@ -13,7 +13,7 @@
 <text x="36" y="144" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">Successful / valid checks</text>
 <rect x="246" y="72" width="206" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="258" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="550" fill="#59636e" text-anchor="start">Avg. response · 24h</text>
-<text x="258" y="122" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" font-weight="650" fill="#1f2328" text-anchor="start">714 ms</text>
+<text x="258" y="122" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" font-weight="650" fill="#1f2328" text-anchor="start">713 ms</text>
 <text x="258" y="144" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">HTTPS · successful checks</text>
 <rect x="468" y="72" width="206" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="480" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="550" fill="#59636e" text-anchor="start">Incidents · 90d</text>
@@ -152,14 +152,14 @@
 <circle cx="718.17" cy="297.31" r="2.5" fill="#1a7f37"/>
 <line x1="718.17" y1="297.31" x2="753.74" y2="292.74" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
 <circle cx="753.74" cy="292.74" r="2.5" fill="#1a7f37"/>
-<line x1="753.74" y1="292.74" x2="789.30" y2="294.92" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="789.3" cy="294.92" r="2.5" fill="#1a7f37"/>
-<line x1="789.30" y1="294.92" x2="824.87" y2="291.07" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="824.87" cy="291.07" r="2.5" fill="#1a7f37"/>
-<line x1="824.87" y1="291.07" x2="860.43" y2="288.39" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<line x1="753.74" y1="292.74" x2="789.30" y2="296.00" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="789.3" cy="296.0" r="2.5" fill="#1a7f37"/>
+<line x1="789.30" y1="296.00" x2="824.87" y2="289.70" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="824.87" cy="289.7" r="2.5" fill="#1a7f37"/>
+<line x1="824.87" y1="289.70" x2="860.43" y2="288.39" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
 <circle cx="860.43" cy="288.39" r="2.5" fill="#1a7f37"/>
-<line x1="860.43" y1="288.39" x2="896.00" y2="292.02" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="896.0" cy="292.02" r="2.5" fill="#1a7f37"/>
+<line x1="860.43" y1="288.39" x2="896.00" y2="292.52" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="896.0" cy="292.52" r="2.5" fill="#1a7f37"/>
 <text x="78" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">24h ago</text>
 <text x="896" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">Now</text>
 <line x1="24" y1="369" x2="896" y2="369" stroke="#d0d7de"/>
