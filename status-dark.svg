@@ -142,14 +142,14 @@
 <circle cx="718.17" cy="289.62" r="2.5" fill="#3fb950"/>
 <line x1="718.17" y1="289.62" x2="753.74" y2="289.48" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
 <circle cx="753.74" cy="289.48" r="2.5" fill="#3fb950"/>
-<line x1="753.74" y1="289.48" x2="789.30" y2="290.06" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
-<circle cx="789.3" cy="290.06" r="2.5" fill="#3fb950"/>
-<line x1="789.30" y1="290.06" x2="824.87" y2="290.20" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
-<circle cx="824.87" cy="290.2" r="2.5" fill="#3fb950"/>
-<line x1="824.87" y1="290.20" x2="860.43" y2="296.37" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<line x1="753.74" y1="289.48" x2="789.30" y2="289.55" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<circle cx="789.3" cy="289.55" r="2.5" fill="#3fb950"/>
+<line x1="789.30" y1="289.55" x2="824.87" y2="290.71" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<circle cx="824.87" cy="290.71" r="2.5" fill="#3fb950"/>
+<line x1="824.87" y1="290.71" x2="860.43" y2="296.37" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
 <circle cx="860.43" cy="296.37" r="2.5" fill="#3fb950"/>
-<line x1="860.43" y1="296.37" x2="896.00" y2="296.44" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
-<circle cx="896.0" cy="296.44" r="2.5" fill="#3fb950"/>
+<line x1="860.43" y1="296.37" x2="896.00" y2="296.66" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<circle cx="896.0" cy="296.66" r="2.5" fill="#3fb950"/>
 <text x="78" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#9198a1" text-anchor="start">24h ago</text>
 <text x="896" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#9198a1" text-anchor="end">Now</text>
 <line x1="24" y1="369" x2="896" y2="369" stroke="#30363d"/>
