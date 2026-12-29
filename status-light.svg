@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="398" viewBox="0 0 920 398" role="img" aria-labelledby="title desc">
 <title id="title">Distro-space public service status</title>
-<desc id="desc">Last result: Operational. Observed uptime: 100.00%. Coverage: 0.3 percent. Updated 2026-12-29 02:20 UTC.</desc>
+<desc id="desc">Last result: Operational. Observed uptime: 100.00%. Coverage: 0.3 percent. Updated 2026-12-29 02:25 UTC.</desc>
 <rect x="0.5" y="0.5" width="919" height="397" rx="13" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="21" font-weight="650" fill="#1f2328" text-anchor="start">Distro-space / Service status</text>
 <text x="24" y="55" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">distro-space.xyz  ·  Public HTTPS via Cloudflare</text>
@@ -13,7 +13,7 @@
 <text x="36" y="144" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">Successful / valid checks</text>
 <rect x="246" y="72" width="206" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="258" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="550" fill="#59636e" text-anchor="start">Avg. response · 24h</text>
-<text x="258" y="122" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" font-weight="650" fill="#1f2328" text-anchor="start">718 ms</text>
+<text x="258" y="122" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" font-weight="650" fill="#1f2328" text-anchor="start">716 ms</text>
 <text x="258" y="144" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">HTTPS · successful checks</text>
 <rect x="468" y="72" width="206" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="480" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="550" fill="#59636e" text-anchor="start">Incidents · 90d</text>
@@ -114,7 +114,7 @@
 <rect x="857.24" y="192" width="7.4" height="27" rx="2" fill="#59636e" opacity="0.38"><title>2026-12-26: 0/288 valid checks, 0 failed</title></rect>
 <rect x="866.93" y="192" width="7.4" height="27" rx="2" fill="#59636e" opacity="0.38"><title>2026-12-27: 0/288 valid checks, 0 failed</title></rect>
 <rect x="876.62" y="192" width="7.4" height="27" rx="2" fill="#59636e" opacity="0.38"><title>2026-12-28: 50/288 valid checks, 0 failed</title></rect>
-<rect x="886.31" y="192" width="7.4" height="27" rx="2" fill="#1a7f37" opacity="0.92"><title>2026-12-29: 29/29 valid checks, 0 failed</title></rect>
+<rect x="886.31" y="192" width="7.4" height="27" rx="2" fill="#1a7f37" opacity="0.92"><title>2026-12-29: 30/30 valid checks, 0 failed</title></rect>
 <text x="24" y="236" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">89 days ago</text>
 <text x="896" y="236" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">Today</text>
 <rect x="238" y="227" width="8" height="8" rx="2" fill="#1a7f37"/>
@@ -134,26 +134,25 @@
 <text x="70" y="319.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">400 ms</text>
 <line x1="78" y1="286.0" x2="896" y2="286.0" stroke="#d0d7de" stroke-dasharray="3 4"/>
 <text x="70" y="290.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">800 ms</text>
-<circle cx="611.48" cy="302.97" r="2.5" fill="#1a7f37"/>
-<line x1="611.48" y1="302.97" x2="647.04" y2="289.33" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="575.91" cy="302.97" r="2.5" fill="#1a7f37"/>
 <circle cx="647.04" cy="289.33" r="2.5" fill="#1a7f37"/>
-<line x1="647.04" y1="289.33" x2="682.61" y2="291.00" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="682.61" cy="291.0" r="2.5" fill="#1a7f37"/>
-<line x1="682.61" y1="291.00" x2="718.17" y2="291.37" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="718.17" cy="291.37" r="2.5" fill="#1a7f37"/>
-<line x1="718.17" y1="291.37" x2="753.74" y2="288.10" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<line x1="647.04" y1="289.33" x2="682.61" y2="291.51" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="682.61" cy="291.51" r="2.5" fill="#1a7f37"/>
+<line x1="682.61" y1="291.51" x2="718.17" y2="291.07" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="718.17" cy="291.07" r="2.5" fill="#1a7f37"/>
+<line x1="718.17" y1="291.07" x2="753.74" y2="288.10" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
 <circle cx="753.74" cy="288.1" r="2.5" fill="#1a7f37"/>
 <line x1="753.74" y1="288.10" x2="789.30" y2="291.51" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
 <circle cx="789.3" cy="291.51" r="2.5" fill="#1a7f37"/>
-<line x1="789.30" y1="291.51" x2="824.87" y2="289.33" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="824.87" cy="289.33" r="2.5" fill="#1a7f37"/>
-<line x1="824.87" y1="289.33" x2="860.43" y2="294.34" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<line x1="789.30" y1="291.51" x2="824.87" y2="289.12" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="824.87" cy="289.12" r="2.5" fill="#1a7f37"/>
+<line x1="824.87" y1="289.12" x2="860.43" y2="294.34" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
 <circle cx="860.43" cy="294.34" r="2.5" fill="#1a7f37"/>
-<line x1="860.43" y1="294.34" x2="896.00" y2="296.95" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="896.0" cy="296.95" r="2.5" fill="#1a7f37"/>
+<line x1="860.43" y1="294.34" x2="896.00" y2="297.53" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="896.0" cy="297.53" r="2.5" fill="#1a7f37"/>
 <text x="78" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">24h ago</text>
 <text x="896" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">Now</text>
 <line x1="24" y1="369" x2="896" y2="369" stroke="#d0d7de"/>
 <text x="24" y="386" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">External monitor · every 5 min (best effort)</text>
-<text x="896" y="386" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">Updated: 2026-12-29 02:20 UTC</text>
+<text x="896" y="386" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">Updated: 2026-12-29 02:25 UTC</text>
 </svg>
