@@ -1,10 +1,10 @@
-ARG NGINX_BASE=nginx:1.31.3-alpine3.24
-FROM ${NGINX_BASE}
+FROM docker.io/library/nginx:1.31.3-alpine3.24
 RUN apk upgrade --no-cache
-COPY ansible/roles/distro/files/nginx-main.conf /etc/nginx/nginx.conf
-
-COPY public/    /var/www/localhost/public/
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
+COPY nginx-main.conf /etc/nginx/nginx.conf
+COPY nginx-site.conf /etc/nginx/conf.d/default.conf
+COPY public/ /var/www/localhost/public/
+RUN find /var/www/localhost -type d -exec chmod 0755 '{}' + \
+ && find /var/www/localhost -type f -exec chmod 0644 '{}' +
 USER 101:101
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off;"]
