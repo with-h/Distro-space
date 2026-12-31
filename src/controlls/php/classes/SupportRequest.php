@@ -102,9 +102,7 @@ class SupportRequest extends BaseModel {
     public function search($keyword) {
         $keyword = '%' . $keyword . '%';
 
-        $operator = $this->db->getDriver() === 'pgsql'
-            ? 'ILIKE'
-            : 'LIKE';
+        $operator = 'ILIKE';
 
         $sql = "SELECT sr.*, u.name as user_name
                 FROM {$this->table} sr

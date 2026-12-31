@@ -7,36 +7,11 @@ class Database
 
     private function __construct()
     {
-        $driver = getenv('DB_DRIVER') ?: 'mysql';
-
-        switch ($driver) {
-            case 'mysql':
-                $port = getenv('DB_PORT') ?: '3306';
-
-                $dsn = sprintf(
-                    'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-                    DB_HOST,
-                    $port,
-                    DB_NAME
-                );
-                break;
-
-            case 'pgsql':
-                $port = getenv('DB_PORT') ?: '5432';
-
-                $dsn = sprintf(
-                    'pgsql:host=%s;port=%s;dbname=%s',
-                    DB_HOST,
-                    $port,
-                    DB_NAME
-                );
-                break;
-
-            default:
-                throw new RuntimeException(
-                    'Unsupported database driver'
-                );
+        if ((getenv('DB_DRIVER') ?: 'pgsql') !== 'pgsql') {
+            throw new RuntimeException('Unsupported database driver');
         }
+        $port = getenv('DB_PORT') ?: '5432';
+        $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', DB_HOST, $port, DB_NAME);
 
         try {
             $this->connection = new PDO(
