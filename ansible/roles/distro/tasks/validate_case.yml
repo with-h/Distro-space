@@ -105,11 +105,11 @@
   when: not distro_telegram_enabled
   no_log: true
 
-- name: Ensure initial schema contains five tables and no seed rows or destructive SQL
+- name: Ensure initial schema contains five application tables plus schema_version and no demo rows or destructive SQL
   ansible.builtin.assert:
     that:
-      - "(lookup('file', role_path + '/files/schema.sql') | regex_findall('CREATE TABLE')) | length == 5"
-      - "lookup('file', role_path + '/files/schema.sql') is not search('(?i)INSERT|TRUNCATE|DROP TABLE')"
+      - "(lookup('file', distro_repo_root + '/k3s/postgres/schema.sql') | regex_findall('CREATE TABLE')) | length == 6"
+      - "lookup('file', distro_repo_root + '/k3s/postgres/schema.sql') is not search('(?i)INSERT[ ]+INTO[ ]+(users|support_requests|chat_messages|bot_knowledge_base|logs)|TRUNCATE|DROP TABLE')"
   no_log: true
 
 - name: Verify hostless ingress and guarded migration startup
@@ -146,7 +146,7 @@
 - name: Verify database image selection and private registry access
   ansible.builtin.assert:
     that:
-      - item.spec.template.spec.containers[0].image == (distro_mysql_image if item.metadata.name == 'db' else distro_redis_image)
+      - item.spec.template.spec.containers[0].image == distro_redis_image
       - (item.spec.template.spec.imagePullSecrets | default([]) | map(attribute='name') | list) == (['registry-credentials'] if distro_registry_auth_enabled else [])
       - item.spec.template.spec.securityContext.runAsNonRoot
       - item.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
