@@ -148,7 +148,7 @@ def scan_images(work, reports):
     context = work / 'image-context'
     required(['python3', str(ROOT / 'scripts/prepare-build-context.py'), '--output', str(context), '--include-telegram'])
     failed = []
-    for name in ['php', 'nginx', 'telegrambot', 'mysql', 'redis']:
+    for name in ['php', 'nginx', 'telegrambot', 'redis']:
         image = 'distro-security:' + name
         result = command(['docker', 'build', '--pull', '-f', str(context / ('Dockerfile.' + name)), '-t', image, str(context)], timeout=1200)
         (reports / ('build-' + name + '.log')).write_text(result.stdout + result.stderr)

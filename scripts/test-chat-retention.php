@@ -2,8 +2,8 @@
 // Run with php -n: synthetic database only, never connect to the application DB.
 if (class_exists('PDO', false)) throw new RuntimeException('Run this test with php -n');
 foreach (['DB_HOST', 'DB_USER', 'DB_PASS', 'DB_NAME'] as $name) putenv($name . '=fixture');
-$driver = $argv[1] ?? 'mysql';
-if (!in_array($driver, ['mysql', 'pgsql'], true)) throw new RuntimeException('Unsupported test driver');
+$driver = $argv[1] ?? 'pgsql';
+if (!in_array($driver, ['pgsql'], true)) throw new RuntimeException('Unsupported test driver');
 putenv('DB_DRIVER=' . $driver);
 putenv('DB_PORT');
 class RetentionStatement {
@@ -24,26 +24,23 @@ if (!class_exists('PDO', false)) {
         private string $driver;
         public function __construct($dsn, $user, $password, $options) {
             $this->driver = getenv('DB_DRIVER');
-            $expected = $this->driver === 'pgsql' ? 'pgsql:host=fixture;port=5432;dbname=fixture;connect_timeout=5' : 'mysql:host=fixture;port=3306;dbname=fixture;charset=utf8mb4';
+            $expected = 'pgsql:host=fixture;port=5432;dbname=fixture;connect_timeout=5';
             if ($dsn !== $expected || $user !== 'fixture' || $password !== 'fixture') throw new RuntimeException('Unexpected connection settings');
         }
         public function exec($sql) {
-            $expected = $this->driver === 'pgsql' ? "SET lock_timeout = '15s'" : 'SET SESSION innodb_lock_wait_timeout = 15';
+            $expected = "SET lock_timeout = '15s'";
             if ($sql !== $expected) throw new RuntimeException('Unexpected session settings');
             return 0;
         }
         public function query($sql) {
-            $expected = $this->driver === 'pgsql' ? "SELECT CURRENT_TIMESTAMP - INTERVAL '30 days'" : 'SELECT DATE_SUB(NOW(), INTERVAL 30 DAY)';
+            $expected = "SELECT CURRENT_TIMESTAMP - INTERVAL '30 days'";
             if ($sql !== $expected) throw new RuntimeException('Unexpected cutoff SQL');
             return new class { public function fetchColumn() { return 'synthetic-cutoff'; } };
         }
         public function prepare($sql) {
-            $queries = $this->driver === 'pgsql' ? [
+            $queries = [
                 'DELETE FROM chat_messages WHERE id IN (SELECT id FROM chat_messages WHERE created_at < ? ORDER BY id LIMIT 1000)' => 'messages',
                 "DELETE FROM logs WHERE id IN (SELECT id FROM logs WHERE action IN ('login', 'chat_message') AND created_at < ? ORDER BY id LIMIT 1000)" => 'logs',
-            ] : [
-                'DELETE FROM chat_messages WHERE created_at < ? ORDER BY id LIMIT 1000' => 'messages',
-                "DELETE FROM logs WHERE action IN ('login', 'chat_message') AND created_at < ? ORDER BY id LIMIT 1000" => 'logs',
             ];
             if (!isset($queries[$sql])) throw new RuntimeException('Deletion scope changed');
             return new RetentionStatement($queries[$sql]);

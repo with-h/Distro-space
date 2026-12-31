@@ -1,80 +1,81 @@
-"""Regression checks for database migration safeguards; no real cluster or DB."""
-import hashlib
-import importlib.util
+"""PostgreSQL-only provisioning safety invariants (no real cluster)."""
 from pathlib import Path
-import subprocess
-import tempfile
 import unittest
-from unittest.mock import patch
-
+import yaml
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('restore_db', ROOT / 'ansible/roles/distro/files/restore-db.py')
-RESTORE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(RESTORE)
+ROLE = ROOT / 'ansible/roles/distro'
 
-class MigrationTests(unittest.TestCase):
-    def setUp(self):
-        self.work = tempfile.TemporaryDirectory()
-        self.addCleanup(self.work.cleanup)
-        self.path = Path(self.work.name) / 'snapshot.sql'
-        self.sql = ''.join('CREATE TABLE `' + name + '` (id INT);\n' for name in RESTORE.TABLES)
-        self.sql += "INSERT INTO `users` (`id`) VALUES (1);\n"
-        self.path.write_text(self.sql)
-        self.digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
-        self.calls = []
+def tasks(name):
+    return yaml.safe_load((ROLE / 'tasks' / name).read_text())
 
-    def run_restore(self, marker='', nonempty=False, checksum=None):
-        def fake_run(args, **kwargs):
-            self.calls.append((args, kwargs))
-            if 'get' in args:
-                result = marker.encode()
-            elif 'apply' in args:
-                result = b'configmap/database-migration created'
-            else:
-                sql = kwargs['input'].decode()
-                if sql.startswith("SELECT '"):
-                    imported = any(call.get('input', b'').startswith(b'CREATE TABLE')
-                                   for _, call in self.calls)
-                    result = ''.join(name + '\t' + str(int(name == 'users' and
-                                   (nonempty or imported))) + '\n'
-                                   for name in RESTORE.TABLES).encode()
-                else:
-                    result = b''
-            return subprocess.CompletedProcess(args, 0, stdout=result, stderr=b'')
-        with patch('sys.argv', ['restore-db.py', str(self.path), checksum or self.digest]), \
-             patch.object(RESTORE.subprocess, 'run', side_effect=fake_run):
-            RESTORE.main()
+def flatten(items):
+    for item in items:
+        yield item
+        for key in ('block', 'rescue', 'always'):
+            yield from flatten(item.get(key, []))
 
-    def test_checksum_mismatch_never_contacts_cluster(self):
-        with self.assertRaisesRegex(RuntimeError, 'checksum mismatch'):
-            self.run_restore(checksum='0' * 64)
-        self.assertEqual(self.calls, [])
+class DeploymentTests(unittest.TestCase):
+    def test_site_provisions_before_app_secret_and_workloads(self):
+        names = [t.get('ansible.builtin.import_tasks') for t in flatten(tasks('main.yml'))]
+        self.assertLess(names.index('credentials.yml'), names.index('postgres-provision.yml'))
+        self.assertLess(names.index('postgres-provision.yml'), names.index('postgres-app-secret.yml'))
+        self.assertLess(names.index('postgres-app-secret.yml'), names.index('application.yml'))
 
-    def test_nonempty_target_is_never_overwritten(self):
-        with self.assertRaisesRegex(RuntimeError, 'not empty'):
-            self.run_restore(nonempty=True)
-        self.assertFalse(any(kw.get('input', b'').startswith(b'CREATE TABLE') for _, kw in self.calls))
+    def test_update_does_not_provision_or_scale_postgres(self):
+        names = [t.get('ansible.builtin.import_tasks') for t in flatten(tasks('update.yml'))]
+        for name in ('postgres.yml', 'postgres-start.yml', 'postgres-provision.yml'):
+            self.assertNotIn(name, names)
+        self.assertLess(names.index('postgres-live-storage.yml'), names.index('postgres-app-secret.yml'))
+        self.assertLess(names.index('postgres-app-secret.yml'), names.index('application.yml'))
 
-    def test_same_snapshot_is_not_imported_twice(self):
-        self.run_restore(marker=self.digest)
-        self.assertEqual(len(self.calls), 1)
+    def test_only_new_install_executes_initialization(self):
+        ts = tasks('postgres-provision.yml')
+        names = [t['name'] for t in ts]
+        deny = names.index('Apply default deny before creating a PostgreSQL pod')
+        for t in ts:
+            if t.get('ansible.builtin.include_tasks') in ('postgres.yml', 'postgres-start.yml'):
+                self.assertEqual(t['when'], 'distro_pg_new_install')
+                self.assertLess(deny, names.index(t['name']))
+        self.assertIn('Refuse ambiguous partial installation', names)
+        self.assertIn('Refuse a fresh database if PostgreSQL PV already exists', names)
+        self.assertIn('Refuse creation over legacy or orphan database objects', names)
 
-    def test_other_snapshot_is_refused(self):
-        with self.assertRaisesRegex(RuntimeError, 'different snapshot'):
-            self.run_restore(marker='1' * 64)
-        self.assertEqual(len(self.calls), 1)
+    def test_existing_database_not_reapplied(self):
+        text = (ROLE / 'tasks/postgres-live-storage.yml').read_text()
+        for word in ("'apply'", "'delete'", "'scale'", "'patch'"):
+            self.assertNotIn(word, text)
+        self.assertIn('persistentVolumeReclaimPolicy', text)
+        self.assertIn('claimRef.uid', text)
+        self.assertIn('Retain', text)
 
-    def test_success_records_marker_after_import_and_verification(self):
-        self.run_restore()
-        self.assertIn('apply', self.calls[-1][0])
-        self.assertTrue(any(kw.get('input', b'').startswith(b'CREATE TABLE') for _, kw in self.calls))
+    def test_application_secret_is_not_rotated(self):
+        ts = tasks('postgres-app-secret.yml')
+        names = [t['name'] for t in ts]
+        self.assertLess(names.index('Refuse implicit PostgreSQL application credential rotation'), names.index('Create PostgreSQL application Secret'))
+        self.assertLess(names.index('Verify supplied application password against running PostgreSQL before creating Secret'), names.index('Create PostgreSQL application Secret'))
+        create = next(t for t in ts if t['name'] == 'Create PostgreSQL application Secret')
+        self.assertIn("'create'", create['ansible.builtin.command']['argv'])
+        self.assertTrue(create['no_log'])
 
-    def test_system_database_statements_are_rejected(self):
-        self.path.write_text(self.sql + 'CREATE USER unsafe;\n')
-        self.digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
-        with self.assertRaisesRegex(RuntimeError, 'app-table'):
-            self.run_restore()
-        self.assertEqual(self.calls, [])
+    def test_schema_has_no_demo_data_or_destructive_ddl(self):
+        text = (ROOT / 'k3s/postgres/schema.sql').read_text()
+        self.assertEqual(text.count('CREATE TABLE'), 6)
+        self.assertEqual(text.count('INSERT INTO'), 1)
+        self.assertIn('INSERT INTO schema_version VALUES (1)', text)
+        self.assertNotIn('DROP TABLE', text.upper())
+        self.assertNotIn('TRUNCATE', text.upper())
+        self.assertFalse((ROOT / 'pgdb.sql').exists())
+
+    def test_default_deny_and_postgres_ingress(self):
+        deny = yaml.safe_load((ROOT / 'k3s/base/networkpolicy-default-deny.yaml').read_text())['spec']
+        self.assertEqual(deny['podSelector'], {})
+        self.assertEqual(deny['ingress'], [])
+        self.assertEqual(deny['egress'], [])
+        self.assertEqual(set(deny['policyTypes']), {'Ingress', 'Egress'})
+        policies = list(yaml.safe_load_all((ROOT / 'k3s/base/networkpolicy-allow.yaml').read_text()))
+        pg = next(p['spec'] for p in policies if p['metadata']['name'] == 'allow-postgres-from-php')
+        self.assertEqual(pg['podSelector'], {'matchLabels': {'app': 'postgres'}})
+        self.assertEqual(pg['ingress'], [{'from': [{'podSelector': {'matchLabels': {'app': 'php'}}}], 'ports': [{'protocol': 'TCP', 'port': 5432}]}])
 
 if __name__ == '__main__':
     unittest.main()

@@ -19,7 +19,7 @@ class HistoryStatement {
 class Database {
     public static array $rows = [];
     public static HistoryStatement $statement;
-    public static string $driver = 'mysql';
+    public static string $driver = 'pgsql';
 
     public static function getInstance() {
         return new self();
@@ -46,7 +46,7 @@ function expect($value, $message) {
     if (!$value) throw new RuntimeException($message);
 }
 
-foreach (['mysql', 'pgsql'] as $driver) {
+foreach (['pgsql'] as $driver) {
     Database::$driver = $driver;
     Database::$rows = [];
 
@@ -69,9 +69,7 @@ foreach (['mysql', 'pgsql'] as $driver) {
         trim(Database::$statement->sql)
     );
 
-    $cutoff = $driver === 'pgsql'
-        ? "CURRENT_TIMESTAMP - INTERVAL '30 days'"
-        : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
+    $cutoff = "CURRENT_TIMESTAMP - INTERVAL '30 days'";
 
     expect(
         Database::$statement->bound === [7, 101],

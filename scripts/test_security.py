@@ -27,6 +27,15 @@ class SecurityTests(unittest.TestCase):
         dns = result['spec']['egress'][0]['to'][0]
         self.assertEqual(dns['namespaceSelector']['matchLabels']['kubernetes.io/metadata.name'], 'kube-system')
 
+    def test_current_postgres_fixture_ports_and_access(self):
+        self.assertIn('listen 5432;', security.CONFIG)
+        self.assertNotIn('3306', security.CONFIG)
+        self.assertEqual(security.FIXTURES['postgres'][1], {'app': 'postgres'})
+        for case in [('php', 'postgres', 5432, True), ('php', 'telegrambot', 8080, True),
+                     ('traefik', 'nginx', 8080, True), ('blackbox', 'postgres', 5432, False),
+                     ('symmetricds', 'postgres', 5432, False), ('unknown', 'postgres', 5432, False)]:
+            self.assertIn(case, security.CASES)
+
     def test_exec_failure_is_not_a_successful_block(self):
         with self.assertRaises(CheckError):
             security.connection_result(subprocess.CompletedProcess([], 1, '', 'unexpected EOF'))

@@ -9,7 +9,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / 'ansible/roles/distro/files'
+CONFIG = ROOT / 'config'
+DOCKER = ROOT / 'Docker'
 
 
 def fingerprint(name, paths):
@@ -56,9 +57,9 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
         for name in ['runtime-config.php', 'php-runtime.ini', 'nginx-site.conf', 'nginx-main.conf']:
-            shutil.copyfile(CONFIG / name, context / ('config.php' if name == 'runtime-config.php' else name))
-        for service in ['php', 'nginx', 'mysql', 'redis']:
-            shutil.copyfile(CONFIG / f'Dockerfile.{service}', context / f'Dockerfile.{service}')
+            shutil.copyfile(CONFIG / ('php' if name in {'runtime-config.php', 'php-runtime.ini'} else 'nginx') / name, context / ('config.php' if name == 'runtime-config.php' else name))
+        for service in ['php', 'nginx', 'redis']:
+            shutil.copyfile(DOCKER / f'Dockerfile.{service}', context / f'Dockerfile.{service}')
         if args.include_telegram:
             bot = context / 'telegrambot'
             bot.mkdir()
@@ -77,7 +78,7 @@ def main():
             'php': fingerprint('php', php_files),
             'nginx': fingerprint('nginx', nginx_files),
         }
-        for service in ['mysql', 'redis']:
+        for service in ['redis']:
             fingerprints[service] = fingerprint(service, [(n, b) for n, b in files if n == 'Dockerfile.' + service])
         if args.include_telegram:
             telegram_files = [(n, b) for n, b in files if (
