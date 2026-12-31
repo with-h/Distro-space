@@ -13,16 +13,11 @@
       - distro_postgres_stop_timeout | int >= 180
       - distro_postgres_admin_password | length >= 32
       - distro_postgres_app_password | length >= 32
-      - distro_postgres_replication_password | length >= 32
       - distro_postgres_admin_password is match('^[a-fA-F0-9]{64}$')
       - distro_postgres_app_password is match('^[a-fA-F0-9]{64}$')
-      - distro_postgres_replication_password is match('^[a-fA-F0-9]{64}$')
       - distro_postgres_admin_password != distro_postgres_app_password
-      - distro_postgres_admin_password != distro_postgres_replication_password
-      - distro_postgres_app_password != distro_postgres_replication_password
       - distro_postgres_admin_user == 'distro_pg_admin'
       - distro_postgres_app_user == 'distro_app'
-      - distro_postgres_replication_user == 'distro_repl'
       - distro_postgres_db == 'chatbot_support'
     fail_msg: "Invalid PostgreSQL startup configuration."
   no_log: true
@@ -314,7 +309,7 @@
           - "POSTGRES_SCHEMA_VERSION=1"
           - "Available memory before: {{ distro_pg_memory.stdout | trim }} MiB."
           - "Available memory after: {{ distro_pg_memory_after.stdout | trim }} MiB."
-          - "MySQL remains primary."
+          - "No automatic recovery or data deletion was performed."
 
   rescue:
     - name: Report failed PostgreSQL validation stage
@@ -362,4 +357,4 @@
           PostgreSQL has been stopped.
           No PVC deletion was requested.
           Inspect the StatefulSet, PVC, pods and events before retrying.
-          MySQL remains primary.
+          No automatic recovery or data deletion was performed.

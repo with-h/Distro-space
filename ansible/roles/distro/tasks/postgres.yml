@@ -41,12 +41,6 @@
           {{ distro_postgres_min_available_memory_mb }} MiB.
           PostgreSQL will not be started by this playbook.
 
-    - name: Verify that both PostgreSQL schema files match
-      ansible.builtin.assert:
-        that:
-          - lookup('file', distro_repo_root + '/pgdb.sql') == lookup('file', distro_repo_root + '/k3s/migration-postgres/schema.sql')
-        fail_msg: "PostgreSQL schema files differ."
-
     - name: Inspect existing PostgreSQL StatefulSet
       ansible.builtin.command:
         argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', 'statefulset', 'postgres', '--ignore-not-found', '-o', 'json'] }}"
@@ -111,7 +105,7 @@
 
     - name: Copy explicitly listed PostgreSQL manifests
       ansible.builtin.copy:
-        src: "{{ distro_repo_root }}/k3s/migration-postgres/{{ item }}"
+        src: "{{ distro_repo_root }}/k3s/postgres/{{ item }}"
         dest: "{{ distro_postgres_remote_root }}/{{ item }}"
         owner: root
         group: root
@@ -155,4 +149,4 @@
         that:
           - (distro_postgres_replicas.stdout | from_json).spec.replicas | int == 0
           - (distro_postgres_replicas.stdout | from_json).status.replicas | default(0) | int == 0
-        success_msg: "PostgreSQL infrastructure prepared. MySQL remains primary."
+        success_msg: "PostgreSQL infrastructure prepared. PostgreSQL is prepared but stopped."

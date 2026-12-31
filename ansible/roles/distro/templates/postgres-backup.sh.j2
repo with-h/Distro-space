@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 umask 077
 
-BACKUP_ROOT="/root/backups/distro-space/postgres"
-RETENTION_DAYS={{ distro_mysql_backup_retention_days | int }}
+BACKUP_ROOT="{{ distro_postgres_backup_root }}/postgres"
+RETENTION_DAYS={{ distro_postgres_backup_retention_days | int }}
 
 mkdir -p "$BACKUP_ROOT"
 chmod 0700 "$BACKUP_ROOT"
@@ -22,7 +22,7 @@ trap 'rm -f -- "$TEMP"' EXIT
         export PGPASSWORD="$POSTGRES_PASSWORD"
 
         exec pg_dump \
-            --no-password \
+            --no-password --host=127.0.0.1 \
             --username="$POSTGRES_USER" \
             --dbname="$POSTGRES_DB" \
             --format=custom \

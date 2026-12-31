@@ -19,6 +19,12 @@
       - distro_monitoring_persistence is boolean
       - distro_ssh_key_only is boolean
       - distro_ssh_alerts_enabled is boolean
+      - distro_grafana_protection_enabled is boolean
+      - distro_grafana_protection_enabled or (ansible_host | default(inventory_hostname)) is match('^192[.]168[.]56[.][0-9]{1,3}$')
+      - distro_grafana_protection_enabled or distro_node_ip is match('^192[.]168[.]56[.][0-9]{1,3}$')
+      - distro_grafana_protection_enabled or distro_site_host is match('^[a-zA-Z0-9.-]+[.]test$')
+      - distro_grafana_protection_enabled or not distro_telegram_enabled
+      - distro_grafana_protection_enabled or not distro_ingress_host_enabled
       - not distro_ssh_alerts_enabled or distro_telegram_enabled
     fail_msg: "Use one NEW Ubuntu amd64 VM (4+ GiB, swap off). The source VM is protected."
 
@@ -56,15 +62,14 @@
 - name: Require new external credentials without printing them
   ansible.builtin.assert:
     that:
-      - distro_mysql_root_password is match('^[A-Za-z0-9_-]{24,128}$')
-      - distro_mysql_app_password is match('^[A-Za-z0-9_-]{24,128}$')
-      - distro_mysql_exporter_password is match('^[A-Za-z0-9_-]{24,128}$')
       - distro_redis_password is match('^[A-Za-z0-9_-]{32,128}$')
-      - '[distro_mysql_root_password, distro_mysql_app_password, distro_mysql_exporter_password, distro_redis_password] | unique | list | length == 4'
       - distro_grafana_admin_password | length >= 24
+      - distro_postgres_admin_password is match('^[a-fA-F0-9]{64}$')
+      - distro_postgres_app_password is match('^[a-fA-F0-9]{64}$')
+      - distro_postgres_admin_password != distro_postgres_app_password
       - not distro_telegram_enabled or distro_telegram_bot_token | length > 0
       - not distro_telegram_enabled or distro_telegram_chat_id | length > 0
-    fail_msg: "Provide new credentials via an external encrypted Vault file. MySQL passwords: 24+ random URL-safe characters."
+    fail_msg: "Provide new credentials via an external encrypted Vault file."
   no_log: true
   diff: false
   when: not distro_update_only
@@ -86,7 +91,7 @@
     fail_msg: "Provide a scoped Cloudflare Zone Firewall Services Edit token and zone ID."
   no_log: true
   diff: false
-  when: distro_update_only
+  when: distro_grafana_protection_enabled
 
 - name: Require Telegram credentials for an enabled update-only deployment
   ansible.builtin.assert:

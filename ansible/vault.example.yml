@@ -1,19 +1,17 @@
 ---
 # Copy OUTSIDE the repository, fill new values and encrypt with ansible-vault.
 # This contains placeholders only. Never copy the existing VM's credentials.
-distro_mysql_root_password: ""
-distro_mysql_app_password: ""
-distro_mysql_exporter_password: ""
 distro_redis_password: ""
 distro_grafana_admin_password: ""
 # Optional private registry / VK integration:
 distro_registry_username: ""
 distro_registry_token: ""
 distro_telegram_bot_token: ""
-# PostgreSQL migration credentials.
+# PostgreSQL credentials.
 # Replace only in the private encrypted Vault file.
 distro_postgres_admin_password: ""
 distro_postgres_app_password: ""
-distro_postgres_replication_password: ""
 
-distro_symmetricds_mysql_password: ""
+# Scoped Cloudflare token and zone for production Grafana protection.
+distro_cloudflare_api_token: ""
+distro_cloudflare_zone_id: ""

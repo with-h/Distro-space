@@ -20,14 +20,12 @@ BEGIN
     END IF;
 
     FOREACH role_name IN ARRAY ARRAY[
-        'distro_app',
-        'distro_repl'
+        'distro_app'
     ]
     LOOP
         expected_connection_limit :=
             CASE role_name
                 WHEN 'distro_app' THEN 15
-                WHEN 'distro_repl' THEN 5
             END;
 
         IF NOT EXISTS (
@@ -226,22 +224,12 @@ BEGIN
             'Application cannot read schema version';
     END IF;
 
-    IF has_table_privilege(
-        'distro_repl',
-        'public.schema_version',
-        'SELECT'
-    ) THEN
-        RAISE EXCEPTION
-            'Replication role has unexpected schema version access';
-    END IF;
-
     IF EXISTS (
         SELECT 1
         FROM pg_authid
         WHERE rolname IN (
             'distro_pg_admin',
-            'distro_app',
-            'distro_repl'
+            'distro_app'
         )
           AND (
               rolpassword IS NULL

@@ -2,15 +2,15 @@
 - name: Validate PostgreSQL backup configuration
   ansible.builtin.assert:
     that:
-      - distro_mysql_backup_enabled is boolean
-      - distro_mysql_backup_root == '/root/backups/distro-space'
-      - distro_mysql_backup_retention_days | int >= 7
-      - distro_mysql_backup_retention_days | int <= 365
-      - distro_mysql_backup_schedule | length > 0
+      - distro_postgres_backup_enabled is boolean
+      - distro_postgres_backup_root == '/root/backups/distro-space'
+      - distro_postgres_backup_retention_days | int >= 7
+      - distro_postgres_backup_retention_days | int <= 365
+      - distro_postgres_backup_schedule | length > 0
     fail_msg: "Invalid PostgreSQL backup configuration."
 
 - name: Configure automated PostgreSQL backups
-  when: distro_mysql_backup_enabled | bool
+  when: distro_postgres_backup_enabled | bool
   block:
     - name: Install PostgreSQL backup runtime dependencies
       ansible.builtin.apt:
@@ -25,7 +25,7 @@
 
     - name: Create private PostgreSQL backup directory
       ansible.builtin.file:
-        path: "{{ distro_mysql_backup_root }}/postgres"
+        path: "{{ distro_postgres_backup_root }}/postgres"
         state: directory
         owner: root
         group: root
@@ -44,7 +44,7 @@
         argv:
           - systemd-analyze
           - calendar
-          - "{{ distro_mysql_backup_schedule }}"
+          - "{{ distro_postgres_backup_schedule }}"
       changed_when: false
 
     - name: Install PostgreSQL backup script
@@ -93,7 +93,7 @@
   ansible.builtin.stat:
     path: /etc/systemd/system/distro-postgres-backup.timer
   register: distro_postgres_backup_timer_file
-  when: not distro_mysql_backup_enabled | bool
+  when: not distro_postgres_backup_enabled | bool
 
 - name: Disable automated PostgreSQL backups when requested
   ansible.builtin.systemd_service:
@@ -102,5 +102,5 @@
     enabled: false
     state: stopped
   when:
-    - not distro_mysql_backup_enabled | bool
+    - not distro_postgres_backup_enabled | bool
     - distro_postgres_backup_timer_file.stat.exists | default(false)

@@ -32,8 +32,14 @@
     - name: Prepare namespaces and new credentials
       ansible.builtin.import_tasks: credentials.yml
 
+    - name: Provision or verify PostgreSQL without modifying existing data
+      ansible.builtin.import_tasks: postgres-provision.yml
+
     - name: Prepare PostgreSQL application credentials
       ansible.builtin.import_tasks: postgres-app-secret.yml
+
+    - name: Retire obsolete synchronization network permissions
+      ansible.builtin.import_tasks: retire-migration-network.yml
 
     - name: Deploy application from existing base
       ansible.builtin.import_tasks: application.yml
@@ -41,11 +47,12 @@
     - name: Deploy monitoring from existing configuration
       ansible.builtin.import_tasks: monitoring.yml
 
+    - name: Configure long-lived Cloudflare bans for Grafana login failures
+      ansible.builtin.import_tasks: grafana-protection.yml
+      when: distro_grafana_protection_enabled
+
     - name: Reconcile persistent host SSH notifications
       ansible.builtin.import_tasks: ssh-alerts.yml
-
-    - name: Reconcile automated MySQL backups
-      ansible.builtin.import_tasks: mysql-backup.yml
 
     - name: Reconcile automated PostgreSQL backups
       ansible.builtin.import_tasks: postgres-backup.yml
