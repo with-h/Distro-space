@@ -64,7 +64,7 @@ Cloudflare-фильтр и вход в Grafana решают разные зад�
 
 - Ingress приложения: k3s/base/ingress.yaml;
 - Service и Deployment Nginx: k3s/base/nginx-service.yaml, k3s/base/nginx-deployment.yaml;
-- шаблоны Nginx для развёртывания: ansible/roles/distro/files/nginx-site.conf и связанные файлы роли;
+- конфигурация Nginx: [config/nginx/nginx-site.conf](../../config/nginx/nginx-site.conf) и [config/nginx/nginx-main.conf](../../config/nginx/nginx-main.conf);
 - настройки доступа Grafana и Traefik: k3s/monitoring/ и ansible/roles/distro/templates/.
 
 При разборе ошибки важно определить слой. Ответ от Cloudflare ещё не доказывает, что запрос дошёл до Traefik; существующий Ingress не доказывает, что у Service есть готовые Pod; готовый Nginx не доказывает, что PHP-FPM или база доступны.

@@ -26,7 +26,7 @@ k3s — облегчённый дистрибутив Kubernetes для упра
 | NetworkPolicy | Ограничивает, какие Pod могут обмениваться трафиком |
 | Kustomization | Собирает базовые YAML-ресурсы и подстановки образов |
 
-В рабочем контуре две реплики Nginx, по одной PHP, PostgreSQL, Redis и включённого Telegram bot. Исходный отдельный манифест PostgreSQL имеет `replicas: 0` для безопасной подготовки; рабочая реплика была запущена отдельно во время миграции. Это не обеспечивает отказоустойчивость при отказе узла.
+В рабочем контуре две реплики Nginx, по одной PHP, PostgreSQL, Redis и включённого Telegram bot. Исходный отдельный манифест PostgreSQL имеет `replicas: 0` для безопасной подготовки; `site.yml` подготавливает и запускает одну реплику на чистой установке, а обычный Deploy не масштабирует PostgreSQL. Это не обеспечивает отказоустойчивость при отказе узла.
 
 ## Ресурсы приложения в k3s
 
@@ -98,10 +98,10 @@ erDiagram
 
 ## Как применяются манифесты
 
-В [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml) перечислены ресурсы приложения без MySQL. Ansible формирует runtime Kustomization, дополнительно исключает старые MySQL-манифесты и подставляет целевые образы. PostgreSQL находится в отдельном [k3s/migration-postgres](../../k3s/migration-postgres/README.md); обычный Deploy проверяет готовность существующего StatefulSet, но не применяет заново его исходный манифест с нулём реплик.
+В [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml) перечислены ресурсы приложения. Ansible формирует runtime Kustomization и подставляет целевые образы. PostgreSQL имеет отдельный lifecycle в [k3s/postgres](../../k3s/postgres/): обычный Deploy проверяет хранилище и готовность существующего StatefulSet, но не применяет его исходный манифест с нулём реплик.
 
 > [!WARNING]
-> Не применяй `k3s/migration-postgres` напрямую поверх production. Базовый шаблон предназначался для подготовки и может остановить рабочую БД. SymmetricDS после переноса масштабирован до нуля. Старый MySQL StatefulSet и Service удалены, PVC сохранён; удаление старых файлов YAML из overlay не удаляет ресурсы автоматически.
+> Не применяй `k3s/postgres` напрямую поверх production: подготовительный StatefulSet имеет `replicas: 0`. Ansible проверяет отсутствие активных legacy-подов и удаляет только известные старые разрешения миграции. Остатки объектов и томов проверяются отдельно; отсутствие YAML в Git не означает автоматическое удаление объекта из Kubernetes.
 
 Образы для VPS получают content fingerprint: если изменились только публичные страницы, выбирается Nginx-образ; если изменился PHP-код — PHP-образ; если изменился код Go-бота или его сборочные файлы — образ бота. Изменение одного компонента не должно менять fingerprint другого.
 
@@ -161,15 +161,14 @@ Telegram bot может отправлять HTTPS-запросы на публ�
 
 NetworkPolicy ограничивает трафик подов приложения, но не заменяет firewall узла и правила доступа к NodePort. Namespace `monitoring` и `kube-system` этими политиками не изолируются. Исходящая почта из PHP сейчас не настроена.
 
-Файлы политик включены в [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml). При согласованной установке на новом стенде разрешающие правила применяются перед default-deny. Обычный production Deploy выполняет это через Ansible; для диагностики не меняй политики вручную:
+Файлы политик включены в [k3s/base/kustomization.yaml](../../k3s/base/kustomization.yaml). При первичной установке `postgres-provision.yml` применяет default-deny до создания PostgreSQL pod. Ansible затем применяет application overlay с актуальными разрешениями. Для диагностики используй чтение фактических политик, а не ручное применение:
 
 ~~~bash
-kubectl apply -f k3s/base/networkpolicy-allow.yaml
-kubectl apply -f k3s/base/networkpolicy-default-deny.yaml
+kubectl -n distro-space get networkpolicy
 ~~~
 
 > [!IMPORTANT]
-> В application overlay семь политик: шесть разрешающих и `default-deny`. Разрешение PHP → PostgreSQL задаётся `allow-postgres-from-php`. Политика `postgres-isolate` из отдельного контура не отменяет разрешения другой подходящей NetworkPolicy: разрешения складываются. `allow-mysql` исключена из исходников; отсутствие ранее созданного объекта на VPS отдельно не подтверждено. Не отключай default-deny при диагностике.
+> В application overlay семь политик: шесть разрешающих и `default-deny`. Разрешение PHP → PostgreSQL задаётся `allow-postgres-from-php`. Политика `postgres-isolate` из отдельного контура не отменяет разрешения другой подходящей NetworkPolicy: разрешения складываются. `retire-migration-network.yml` удаляет четыре известные устаревшие политики только после проверки остановки старых контуров. Ожидается восемь политик вместе с `postgres-isolate`. Default-deny не отменяет разрешения других политик и не распространяется автоматически на namespace monitoring. Проверяй фактические политики и трафик отдельно, не отключая изоляцию.
 
 ## Хранилище и перезапуски
 

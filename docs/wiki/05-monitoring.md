@@ -18,7 +18,7 @@ Prometheus собирает данные из экспортёров и выпо
 Основные Kubernetes-компоненты мониторинга устанавливаются через Helm chart kube-prometheus-stack. Дополнительные экспортёры и правила проекта описаны отдельно в k3s/monitoring/ и шаблонах Ansible.
 
 > [!NOTE]
-> После миграции удалены MySQL Exporter, его ServiceMonitor, Secret и Probe `mysql-tcp`. PostgreSQL exporter пока не установлен: проверка БД выполняется через PHP PDO в Ansible и `scripts/health.py`. Это smoke-проверка подключения и таблиц, а не постоянный сбор внутренних метрик PostgreSQL.
+> В текущем стеке отсутствует MySQL Exporter; Deploy удаляет его старые ресурсы (ServiceMonitor, Secret и Probe `mysql-tcp`), если они остались в кластере. PostgreSQL exporter пока не установлен: проверка БД выполняется через PHP PDO в Ansible и `scripts/health.py`. Это smoke-проверка подключения и таблиц, а не постоянный сбор внутренних метрик PostgreSQL.
 
 ## Поток алерта
 
@@ -92,7 +92,7 @@ Ansible меняет отдельный Pod только при изменени
 | `ContainerDown` | Контейнер приложения (кроме Telegram) не готов 5 минут |
 | `ContainerRestarting` | Более двух перезапусков за 10 минут, условие сохраняется 2 минуты |
 
-`MySQLDown` удалён. Исторический дашборд MySQL (ID 7362) и старые временные ряды могут сохраняться в Grafana/Prometheus; они не являются действующими целями. Для проверки HTTP-проб используй `probe_success{job="distro-http"}`: ожидаются две цели со значением 1. Health-check в коммите `3c92f58` проверяет общий вектор `probe_success`, поэтому некорректная дополнительная probe тоже может вызвать отказ. См. [эксплуатацию](07-operations.md#prometheus-сообщает-targetdown).
+`MySQLDown` удалён. Исторический дашборд MySQL (ID 7362) и старые временные ряды могут сохраняться в Grafana/Prometheus; они не являются действующими целями. Для проверки HTTP-проб используй `probe_success{job="distro-http"}`: ожидаются две цели со значением 1. Текущий health-check проверяет общий вектор `probe_success`, поэтому некорректная дополнительная probe тоже может вызвать отказ. См. [эксплуатацию](07-operations.md#prometheus-сообщает-targetdown).
 
 Локальные Go-тесты:
 

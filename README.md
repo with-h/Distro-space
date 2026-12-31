@@ -8,7 +8,6 @@
 <a href="https://kubernetes.io/"><img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes"></a>
 <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go"></a>
 <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
-<a href="https://www.mysql.com/"><img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL"></a>
 <a href="https://ubuntu.com/"><img src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu"></a>
 
 <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP"></a>
@@ -91,11 +90,13 @@
 > **Стек находится в развитии.** Следующие инструменты пока не входят в действующее окружение:
 >
 > - **Terraform** — планируется к изучению и внедрению; подходящий сценарий применения в проекте пока не определён.
-> - **Loki** — интеграция в текущее окружение находится в процессе и пока не является приоритетом. Возможность внедрения зависит в том числе от доступных ресурсов VPS.
+> - **Loki** — сохранён как конфигурация для возможного будущего внедрения; в действующий стек не входит.
 >
 > Состав стека будет дополняться по мере развития проекта.
 
-Подробнее о компонентах и их взаимодействии → [README](docs/wiki/README.md)
+PostgreSQL — единственная прикладная СУБД; Redis хранит сессии. Docker Compose не используется. k3s работает с containerd, а Ansible собирает образы через Buildah на VPS. `site.yml` предназначен для первичной установки, `deploy.yml` — для обновления без повторной инициализации PostgreSQL.
+
+Подробнее о компонентах и их взаимодействии → [обзор wiki](docs/wiki/README.md)
 
 ## Структура репозитория
 
@@ -110,12 +111,13 @@ flowchart LR
     ROOT --> ALERTS["Alerts/ — Go-бот"]
     ROOT --> ANSIBLE["ansible/ — развёртывание"]
     ROOT --> K3S["k3s/ — Kubernetes"]
+    K3S --> PG["postgres/ — StatefulSet и начальная схема"]
     ROOT --> DOCKER["Docker/ — сборка образов"]
     ROOT --> SCRIPTS["scripts/ — проверки"]
     ROOT --> SECURITY["security/ — сканеры и политики"]
     ROOT --> CI[".github/ — GitHub Actions"]
-    ROOT --> DOCS["docs/wiki/ — документация"]
-    ROOT --> CONFIG["config/ — ранние конфигурации Compose"]
+    ROOT --> DOCS["docs/ — wiki и отчёт о рефакторинге"]
+    ROOT --> CONFIG["config/ — runtime PHP, Nginx и мониторинг"]
 ```
 
 Подробнее о структуре и назначении компонентов → [README](docs/wiki/README.md)
@@ -127,7 +129,8 @@ flowchart LR
 - **Безопасность и наблюдаемость** — улучшать защиту, мониторинг и качество оповещений.
 - **Поддержка проекта** — обновлять зависимости, исправлять ошибки и поддерживать документацию.
 - **Оптимизация** — снижать потребление ресурсов и улучшать работу приложения и инфраструктуры.
-- **Саморазвёртывание** — упростить запуск проекта с нуля с минимальным количеством ручных действий.
+- ✅ **Рефакторинг структуры** — единая PostgreSQL-архитектура, централизованные Dockerfile, разделение первичной установки и обновления — [технический отчёт](docs/refactoring.md).
+- **Воспроизводимость** — проверять чистую установку, повторный запуск и восстановление данных на отдельном стенде.
 
 ## Документация
 
@@ -145,7 +148,8 @@ flowchart LR
 > - [Безопасность](docs/wiki/08-security-scanning.md)
 > - [План обновления k3s](docs/wiki/09-k3s-upgrade-plan.md)
 > - [История развития проекта](docs/wiki/10-project-history.md)
-> - [Миграция MySQL -> PGSQL](docs/wiki/migration.md)
+> - [История миграции MySQL → PostgreSQL](docs/wiki/migration.md)
+> - [Рефакторинг структуры и воспроизводимость](docs/wiki/refactoring.md)
 
 ## Лицензия
 

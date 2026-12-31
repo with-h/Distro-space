@@ -10,7 +10,7 @@
 bash scripts/health.sh
 ~~~
 
-Скрипт проверяет готовность нод и подов, Nginx/PHP/PostgreSQL/Redis и включённый Telegram bot, страницы сайта и TechSupport, анонимную сессию PHP, защиту скачивания бэкапа, Prometheus, Grafana, Alertmanager, Nginx/Blackbox exporter и четыре правила приложения; также проверяется подключение PHP PDO pgsql и доступ к прикладным таблицам.
+Скрипт проверяет готовность нод и подов, Nginx/PHP/PostgreSQL/Redis и включённый Telegram bot, страницы сайта и TechSupport, анонимную сессию PHP, защиту скачивания бэкапа, Prometheus, Grafana, Alertmanager, Nginx/Blackbox exporter и правила приложения; также проверяется подключение PHP PDO pgsql и доступ к прикладным таблицам.
 
 Webhook Telegram bot проверяется GET-запросом без отправки сообщения; ожидаемый ответ — HTTP 405. Скрипт ничего не применяет и не перезапускает, в БД не пишет. Он не проверяет вход пользователя, браузерный интерфейс, доставку сообщения в Telegram или доступность Telegram API.
 
@@ -18,7 +18,7 @@ Webhook Telegram bot проверяется GET-запросом без отпр
 
 ## Интеграционная проверка NetworkPolicy
 
-`python3 -B scripts/security.py` проверяет фактические сетевые правила в доступном k3s-кластере. В отличие от обычных CI-проверок, этот сценарий создаёт временные namespace и поды-слушатели, а затем проверяет разрешённые и запрещённые подключения. Запускать его следует только на согласованном стенде после актуализации fixtures (см. ниже).
+`python3 -B scripts/security.py` проверяет фактические сетевые правила в доступном k3s-кластере. В отличие от обычных CI-проверок, этот сценарий создаёт временные namespace и поды-слушатели, а затем проверяет разрешённые и запрещённые подключения. Запускать его следует только на согласованном изолированном стенде.
 
 Приложение, БД, рабочие тома и секреты в тестовые namespace не копируются. Проверки удаляют свои ресурсы после завершения; при принудительном завершении процесса очистка может не успеть выполниться. Перед ручным удалением сначала убедись, что namespace имеют метку тестового набора:
 
@@ -28,10 +28,16 @@ kubectl get namespaces -l security.distro-space/test-suite=networkpolicy
 
 Нужны Python 3 с PyYAML, `kubectl` с правами создавать и удалять временные namespace/поды/NetworkPolicy и заранее загруженный образ `distro-nginx:1.9`. Скрипт не скачивает образ.
 
-> [!WARNING]
-> В коммите `3c92f58` интеграционные fixtures `scripts/security.py` ещё используют `db:3306`, старый порт Nginx 80 вместо контейнерного 8080 и устаревшие ожидаемые разрешения. Их требуется актуализировать для PostgreSQL 5432, PHP → Telegram и текущих NetworkPolicy. Не считай PASS автономных unit-тестов подтверждением реальной сетевой политики production.
+> [!IMPORTANT]
+> Fixtures используют PostgreSQL 5432, Nginx 8080 и текущую сеть приложения. PASS автономных unit-тестов не подтверждает реальную фильтрацию трафика. Дополнительно сравни фактические спецификации восьми NetworkPolicy с Git (нужен kubeconfig нужного кластера и PyYAML):
 
-Сценарий предназначен для проверки разрешённых и запрещённых связей Traefik, Nginx, PHP, Redis, мониторинга и Telegram bot. Она не проверяет внешний HTTPS/API Telegram, IPv6 и firewall хоста. Автономные тесты логики этого сценария находятся в `scripts/test_security.py` и запускаются в Checks.
+~~~bash
+python3 scripts/audit-live-policies.py --kubeconfig /absolute/path/to/test-kubeconfig
+~~~
+
+Аудит только читает политики `distro-space`, обнаруживает отсутствующие, лишние и изменённые правила. Он не подтверждает enforcement; для этого нужен отдельный сетевой тест. Не удаляй неизвестную политику без выяснения её назначения.
+
+Сценарий проверяет разрешённые и запрещённые связи Traefik, Nginx, PHP, PostgreSQL, Redis, мониторинга и Telegram bot. Он не проверяет внешний HTTPS/API Telegram, IPv6 и firewall хоста. Автономные тесты логики этого сценария находятся в `scripts/test_security.py` и запускаются в Checks.
 
 ## Быстрая схема диагностики инфраструктуры
 
@@ -126,20 +132,29 @@ kubectl -n monitoring logs deployment/blackbox-exporter --tail=80
 - как применить миграцию и что делать при частичном отказе;
 - как подтвердить данные после обновления.
 
-Файлы `pgdb.sql` и `k3s/migration-postgres/schema.sql` должны совпадать. Файл начальной схемы применяется при создании пустой БД; изменение этого файла не меняет уже существующие таблицы.
+Единственный файл начальной схемы — `k3s/postgres/schema.sql`. Он применяется при создании пустой БД; изменение этого файла не меняет уже существующие таблицы.
 
 ## Резервное копирование PostgreSQL
 
 Автоматический бэкап выполняет systemd timer `distro-postgres-backup.timer`. Скрипт вызывает `pg_dump --format=custom --no-owner --no-privileges` внутри `postgres-0`, исключает `public.sym_*`, проверяет непустой архив и его список через `pg_restore --list`. Готовые файлы сохраняются в `/root/backups/distro-space/postgres/` с правами 0600. По умолчанию расписание — 03:00 в часовом поясе VPS, срок хранения — 14 дней по параметру очистки.
 
 ~~~bash
-sudo systemctl list-timers distro-postgres-backup.timer distro-mysql-backup.timer --all
+sudo systemctl list-timers distro-postgres-backup.timer --all
 sudo journalctl -u distro-postgres-backup.service -n 40 --no-pager
 sudo ls -lh /root/backups/distro-space/postgres/
 ~~~
 
-> [!WARNING]
-> В Ansible пока обе задачи backup используют общие параметры `distro_mysql_backup_*`, и при включении могут обслуживаться оба таймера. MySQL больше не работает, поэтому старый timer может завершаться ошибкой. Не выключай общий флаг ради старого timer: он отключит и PostgreSQL. Разделение настроек и удаление старого timer — технический долг.
+Параметры Ansible: `distro_postgres_backup_enabled` (по умолчанию true), `distro_postgres_backup_root` (`/root/backups/distro-space`), `distro_postgres_backup_retention_days` (14, допустимо 7–365), `distro_postgres_backup_schedule` (`*-*-* 03:00:00`). Старые `distro_mysql_backup_*` принимаются как fallback для совместимости; задавай новые имена в inventory. `site.yml` и `deploy.yml` поддерживают только PostgreSQL timer. Старый MySQL timer на ранее настроенном VPS может остаться: после подтверждения работоспособности PostgreSQL backup оператор может отключить его отдельно, если он существует. Исторические дампы и PVC не удаляй.
+
+Ручной свежий бэкап:
+
+~~~bash
+sudo systemctl start distro-postgres-backup.service
+sudo journalctl -u distro-postgres-backup.service -n 40 --no-pager
+sudo ls -lh /root/backups/distro-space/postgres/
+~~~
+
+Ожидается `POSTGRES_BACKUP=OK`. Скрипт использует `flock`, временный файл, проверку непустого архива и `pg_restore --list` до публикации файла. Таймер Persistent=true восполняет пропущенный запуск после включения. Бэкап локальный: при потере диска он может исчезнуть вместе с базой. Храни независимую зашифрованную копию вне VPS.
 
 Наличие архива и успешный `pg_restore --list` не равны успешному восстановлению. Проверяй восстановление в изолированную БД; роли и grants подготавливаются отдельно. Бэкап из админ-панели создаётся другим обработчиком через прикладную роль, выдаёт plain SQL и требует действующую сессию администратора и CSRF.
 
@@ -166,3 +181,19 @@ kubectl logs deployment/nginx -n distro-space
 ~~~
 
 Не удаляй Pod, PVC, Secret или namespace как первый диагностический шаг. Перезапуск может скрыть симптом, а удаление постоянного тома способно привести к потере данных.
+
+## Приёмка после обновления и восстановление
+
+До merge проверь свежий дамп и независимую копию, сохрани UID PVC/PV и идентификатор StatefulSet. После Deploy сравни те же значения и проверь сайт, вход, заявки и чат. Команды на VPS:
+
+~~~bash
+sudo k3s kubectl -n distro-space get sts postgres -o jsonpath='{.metadata.uid}{"\n"}'
+sudo k3s kubectl -n distro-space get pvc postgres-data-postgres-0 -o jsonpath='{.metadata.uid}{"\t"}{.spec.volumeName}{"\n"}'
+sudo k3s kubectl get pv
+sudo k3s kubectl -n distro-space get networkpolicy
+sudo systemctl list-timers distro-postgres-backup.timer --all
+~~~
+
+На изолированном PostgreSQL 17 стенде создай **отдельную пустую БД** и восстанови custom dump через `pg_restore --exit-on-error --no-owner --no-privileges -d <test_database> <backup.dump>` (подставь локальные имена и используй защищённую аутентификацию). Не накатывай дамп поверх рабочей базы и не используй `--clean` для production. Для восстановления сервиса на новом VPS отдельно подготовь PostgreSQL credentials, роли и grants из Ansible; начальная схема и полный dump не должны применяться поверх друг друга без продуманного сценария. Проверь таблицы, строки, ограничения, последовательности, доступ прикладной роли и функциональные сценарии. Сохранение UID проверяет идентичность хранилища, но не заменяет проверку данных.
+
+Подробнее: [рефакторинг и критерии приёмки](../refactoring.md).
