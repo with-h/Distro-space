@@ -2,7 +2,7 @@
 Description=Daily Distro-space PostgreSQL backup
 
 [Timer]
-OnCalendar={{ distro_mysql_backup_schedule }}
+OnCalendar={{ distro_postgres_backup_schedule }}
 Persistent=true
 AccuracySec=1min
 Unit=distro-postgres-backup.service

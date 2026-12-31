@@ -1,0 +1,56 @@
+---
+- name: Inspect legacy synchronization StatefulSet
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', 'statefulset', 'symmetricds', '--ignore-not-found', '-o', 'json'] }}"
+  register: distro_old_sync
+  changed_when: false
+
+- name: Refuse to disconnect active synchronization
+  ansible.builtin.assert:
+    that:
+      - (distro_old_sync.stdout | from_json).spec.replicas | int == 0
+      - (distro_old_sync.stdout | from_json).status.replicas | default(0) | int == 0
+    fail_msg: "SymmetricDS is not fully stopped. Complete migration and review data before continuing."
+  when: distro_old_sync.stdout | trim != ''
+
+- name: Inspect legacy synchronization pods
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', 'pods', '-l', 'app=symmetricds', '-o', 'json'] }}"
+  register: distro_old_sync_pods
+  changed_when: false
+
+- name: Require absent synchronization pods
+  ansible.builtin.assert:
+    that:
+      - (distro_old_sync_pods.stdout | from_json)['items'] | length == 0
+
+- name: Inspect legacy database StatefulSet
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', 'statefulset', 'db', '--ignore-not-found', '-o', 'json'] }}"
+  register: distro_old_db
+  changed_when: false
+
+- name: Refuse to disconnect active legacy database
+  ansible.builtin.assert:
+    that:
+      - (distro_old_db.stdout | from_json).spec.replicas | int == 0
+      - (distro_old_db.stdout | from_json).status.replicas | default(0) | int == 0
+    fail_msg: "Legacy database is active. Review migration manually."
+  when: distro_old_db.stdout | trim != ''
+
+- name: Inspect legacy database pods
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', 'pods', '-l', 'app=db', '-o', 'json'] }}"
+  register: distro_old_db_pods
+  changed_when: false
+
+- name: Require absent legacy database pods
+  ansible.builtin.assert:
+    that:
+      - (distro_old_db_pods.stdout | from_json)['items'] | length == 0
+
+- name: Remove only obsolete synchronization NetworkPolicies
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'delete', 'networkpolicy', 'symmetricds-isolate', 'allow-symmetricds-to-mysql', 'allow-symmetricds-to-postgres', 'allow-mysql', '--ignore-not-found'] }}"
+  register: distro_old_sync_policies
+  changed_when: "'deleted' in distro_old_sync_policies.stdout"

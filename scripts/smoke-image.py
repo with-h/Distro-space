@@ -17,7 +17,7 @@ def run(args, timeout=90):
 
 def test_resource_limits(kind):
     root = Path(__file__).resolve().parents[1]
-    filename = {'mysql':'mysql-statefulset.yaml','redis':'redis-statefulset.yaml'}.get(kind, kind + '-deployment.yaml')
+    filename = {'redis':'redis-statefulset.yaml'}.get(kind, kind + '-deployment.yaml')
     resource = yaml.safe_load((root / 'k3s/base' / filename).read_text())
     limits = resource['spec']['template']['spec']['containers'][0].get('resources', {}).get('limits', {})
     memory = str(limits.get('memory', '512Mi')).replace('Gi','g').replace('Mi','m').replace('Ki','k')
@@ -26,11 +26,11 @@ def test_resource_limits(kind):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('kind', choices=['php', 'nginx', 'telegrambot', 'mysql', 'redis'])
+    parser.add_argument('kind', choices=['php', 'nginx', 'telegrambot', 'redis'])
     parser.add_argument('image')
     args = parser.parse_args()
     user = run(['docker', 'image', 'inspect', '--format', '{{.Config.User}}', args.image]).strip()
-    expected = {'php': '82:82', 'nginx': '101:101', 'telegrambot': '65532:65532', 'mysql': '999:999', 'redis': '999:1000'}[args.kind]
+    expected = {'php': '82:82', 'nginx': '101:101', 'telegrambot': '65532:65532', 'redis': '999:1000'}[args.kind]
     if user != expected: raise RuntimeError('Unexpected runtime user: ' + user)
     common = ['docker', 'run', '--rm', '--read-only', '--cap-drop=ALL',
               '--security-opt=no-new-privileges', '--tmpfs', '/tmp:rw,nosuid,noexec'] + test_resource_limits(args.kind)
@@ -46,7 +46,8 @@ def main():
                  '--tmpfs', '/data:rw,uid=999,gid=1000'] + test_resource_limits('redis') + ['redis:8.10.4-alpine3.23',
                  'redis-server', '--save', '', '--appendonly', 'no', '--requirepass', 'fixture-session-smoke'])
             run(common[:2] + ['-d', '--name', worker] + common[3:] + ['--network', network, '-e', 'REDIS_PASSWORD=fixture-session-smoke', args.image])
-            code = r'''foreach (["mysqli", "pdo_mysql", "mbstring", "redis"] as $extension) {
+            code = r'''if (extension_loaded("mysqli") || extension_loaded("pdo_mysql")) exit(1);
+foreach (["pdo_pgsql", "mbstring", "redis"] as $extension) {
     if (!extension_loaded($extension)) throw new RuntimeException("Missing extension: " . $extension);
 }
 $upper = json_decode('"\u0422\u0415\u0421\u0422"');
@@ -140,7 +141,7 @@ echo "PASS PHP extensions, UTF-8, Redis session and actual FPM session_check req
             print('PASS non-root nginx HTTP startup with read-only root filesystem')
         finally:
             subprocess.run(['docker', 'rm', '-f', name], capture_output=True)
-    elif args.kind in ['mysql', 'redis']:
+    elif args.kind == 'redis':
         name = 'distro-db-test-' + uuid.uuid4().hex[:12]
         volume = name + '-data'
         password = 'fixture-database-smoke'
@@ -149,34 +150,23 @@ echo "PASS PHP extensions, UTF-8, Redis session and actual FPM session_check req
             base = ['docker', 'run', '-d', '--name', name, '--network', 'none',
                     '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges',
                     '--tmpfs', '/tmp:rw,nosuid,noexec'] + test_resource_limits(args.kind)
-            if args.kind == 'mysql':
-                run(base + ['--tmpfs', '/var/run/mysqld:rw,uid=999,gid=999',
-                    '--mount', 'type=volume,src=' + volume + ',dst=/var/lib/mysql',
-                    '-e', 'MYSQL_ROOT_PASSWORD=' + password, '-e', 'MYSQL_DATABASE=smoke', args.image])
-                check = ['docker','exec','-e','MYSQL_PWD=' + password,name,'mysql','-uroot','-h127.0.0.1','-Nse']
-                def ready():
-                    return subprocess.run(check + ['SELECT 1'],capture_output=True,timeout=10).returncode == 0
-            else:
-                run(base + ['--mount', 'type=volume,src=' + volume + ',dst=/data', args.image,
-                    'redis-server','--save','','--appendonly','yes','--appendfsync','always','--requirepass',password])
-                check = ['docker','exec','-e','REDISCLI_AUTH=' + password,name,'redis-cli','--raw']
-                def ready():
-                    return subprocess.run(check + ['PING'],capture_output=True,timeout=10).returncode == 0
+            run(base + ['--mount', 'type=volume,src=' + volume + ',dst=/data', args.image,
+                'redis-server','--save','','--appendonly','yes','--appendfsync','always','--requirepass',password])
+            check = ['docker','exec','-e','REDISCLI_AUTH=' + password,name,'redis-cli','--raw']
+            def ready():
+                return subprocess.run(check + ['PING'],capture_output=True,timeout=10).returncode == 0
             for i in range(90):
                 if ready(): break
                 time.sleep(1)
             else: raise RuntimeError(args.kind + ' non-root/read-only startup failed: ' + run(['docker','logs',name]))
-            if args.kind == 'mysql':
-                run(check + ['CREATE TABLE smoke.persisted (id INT PRIMARY KEY); INSERT INTO smoke.persisted VALUES (1)'])
-            else:
-                run(check + ['SET','session-smoke','persisted','EX','86400'])
+            run(check + ['SET','session-smoke','persisted','EX','86400'])
             run(['docker','restart',name])
             for i in range(60):
                 if ready(): break
                 time.sleep(1)
             else: raise RuntimeError('Database restart failed')
-            value = run(check + (['SELECT id FROM smoke.persisted'] if args.kind == 'mysql' else ['GET','session-smoke'])).strip()
-            if value != ('1' if args.kind == 'mysql' else 'persisted'):
+            value = run(check + ['GET','session-smoke']).strip()
+            if value != 'persisted':
                 raise RuntimeError('Database did not preserve the synthetic record across restart')
             print('PASS ' + args.kind + ' non-root, read-only and persistence roundtrip')
         finally:

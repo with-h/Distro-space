@@ -9,7 +9,6 @@ distro_chart_repository: https://prometheus-community.github.io/helm-charts
 distro_site_host: ""
 distro_nginx_image: ""
 distro_php_image: ""
-distro_mysql_image: docker.io/library/mysql:8.0.46-oraclelinux9
 distro_redis_image: docker.io/library/redis:8.10.4-alpine3.23
 distro_telegram_enabled: false
 distro_telegrambot_image: ""
@@ -19,13 +18,12 @@ distro_registry_server: ghcr.io
 distro_registry_username: ""
 distro_registry_token: ""
 distro_telegram_bot_token: ""
-distro_mysql_root_password: ""
-distro_mysql_app_password: ""
-distro_mysql_exporter_password: ""
 distro_redis_password: ""
 distro_grafana_admin_password: ""
 distro_cloudflare_api_token: ""
 distro_cloudflare_zone_id: ""
+# Explicitly false only on a host-only 192.168.56.x / .test VM with no public Grafana Ingress or Telegram; CI defaults to true.
+distro_grafana_protection_enabled: true
 distro_db_name: chatbot_support
 distro_db_user: distro_app
 distro_protected_addresses: []
@@ -65,8 +63,6 @@ distro_postgres_admin_password: ""
 distro_postgres_app_user: distro_app
 distro_postgres_app_password: ""
 
-distro_postgres_replication_user: distro_repl
-distro_postgres_replication_password: ""
 
 distro_postgres_min_available_memory_mb: 768
 distro_postgres_remote_root: "{{ distro_remote_root }}/migration-postgres"
@@ -81,32 +77,14 @@ distro_postgres_min_available_disk_mb: 10240
 distro_postgres_start_timeout: 420
 
 
-# Automated MySQL application database backups.
-distro_mysql_backup_enabled: true
-distro_mysql_backup_root: /root/backups/distro-space
-distro_mysql_backup_retention_days: 14
-distro_mysql_backup_schedule: "*-*-* 03:00:00"
+# PostgreSQL backups; legacy inventory variable aliases are accepted.
+distro_postgres_backup_enabled: "{{ distro_mysql_backup_enabled | default(true) }}"
+distro_postgres_backup_root: "{{ distro_mysql_backup_root | default('/root/backups/distro-space') }}"
+distro_postgres_backup_retention_days: "{{ distro_mysql_backup_retention_days | default(14) }}"
+distro_postgres_backup_schedule: "{{ distro_mysql_backup_schedule | default('*-*-* 03:00:00') }}"
 
 # PostgreSQL storage and startup safety.
 distro_postgres_storage_class: local-path-postgres
 distro_postgres_min_memory_after_start_mb: 384
 distro_postgres_stop_timeout: 180
 
-# SymmetricDS migration infrastructure.
-# Prepared automatically during regular deployment.
-distro_symmetricds_enabled: true
-
-# Synchronization activation requires a separate validated stage.
-distro_symmetricds_sync_enabled: false
-
-distro_symmetricds_remote_root: "{{ distro_remote_root }}/symmetricds"
-
-distro_symmetricds_storage_class: local-path-symmetricds
-
-distro_symmetricds_min_available_memory_mb: 1024
-
-# SymmetricDS database configuration.
-distro_symmetricds_engines_enabled: false
-
-distro_symmetricds_mysql_user: distro_sym
-distro_symmetricds_mysql_password: ""

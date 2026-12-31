@@ -1,0 +1,77 @@
+---
+- name: Inspect PostgreSQL StatefulSet, PVC and admin Secret existence
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', item, '--ignore-not-found', '-o', 'name'] }}"
+  loop: [statefulset/postgres, pvc/postgres-data-postgres-0, secret/postgres-secret]
+  register: distro_pg_objects
+  changed_when: false
+
+- name: Classify PostgreSQL installation
+  ansible.builtin.set_fact:
+    distro_pg_new_install: "{{ distro_pg_objects.results | map(attribute='stdout') | reject('equalto', '') | list | length == 0 }}"
+
+- name: Refuse ambiguous partial installation
+  ansible.builtin.assert:
+    that:
+      - distro_pg_new_install or (distro_pg_objects.results | map(attribute='stdout') | reject('equalto', '') | list | length == 3)
+    fail_msg: "Partial PostgreSQL installation: stop and inspect existing storage and Secrets."
+
+- name: Inspect legacy database or orphan application Secret before new installation
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', item, '--ignore-not-found', '-o', 'name'] }}"
+  loop: [statefulset/db, pvc/db-data-db-0, secret/postgres-app-secret]
+  register: distro_pg_legacy_objects
+  changed_when: false
+  when: distro_pg_new_install
+
+- name: Refuse creation over legacy or orphan database objects
+  ansible.builtin.assert:
+    that:
+      - distro_pg_legacy_objects.results | map(attribute='stdout') | reject('equalto', '') | list | length == 0
+    fail_msg: "Legacy database or orphan application Secret found. Review migration or recovery manually."
+  when: distro_pg_new_install
+
+- name: Inspect retained PostgreSQL volumes before initial creation
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['get', 'pv', '-o', 'json'] }}"
+  register: distro_pg_all_pvs
+  changed_when: false
+  when: distro_pg_new_install
+
+- name: Refuse a fresh database if PostgreSQL PV already exists
+  ansible.builtin.assert:
+    that:
+      - (distro_pg_all_pvs.stdout | from_json)['items'] | selectattr('spec.storageClassName', 'defined') | selectattr('spec.storageClassName', 'equalto', distro_postgres_storage_class) | list | length == 0
+    fail_msg: "Existing PostgreSQL PV found. Recover it separately, never create a new database over it."
+  when: distro_pg_new_install
+
+- name: Apply default deny before creating a PostgreSQL pod
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['apply', '-f', '-'] }}"
+    stdin: "{{ lookup('file', distro_repo_root + '/k3s/base/networkpolicy-default-deny.yaml') }}"
+  when: distro_pg_new_install
+  register: distro_pg_deny
+  changed_when: "'created' in distro_pg_deny.stdout or 'configured' in distro_pg_deny.stdout"
+
+- name: Prepare PostgreSQL only on a fresh installation
+  ansible.builtin.include_tasks: postgres.yml
+  vars:
+    distro_postgres_enabled: true
+  when: distro_pg_new_install
+
+- name: Initialize PostgreSQL only on a fresh installation
+  ansible.builtin.include_tasks: postgres-start.yml
+  vars:
+    distro_postgres_enabled: true
+    distro_postgres_start_enabled: true
+    distro_postgres_start_mode: start
+  when: distro_pg_new_install
+
+- name: Verify existing PostgreSQL without applying its StatefulSet
+  when: not distro_pg_new_install
+  block:
+    - name: Verify live PostgreSQL storage and readiness
+      ansible.builtin.import_tasks: postgres-live-storage.yml
+
+    - name: Verify existing PostgreSQL credentials and restricted role
+      ansible.builtin.import_tasks: postgres-auth-verify.yml

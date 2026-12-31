@@ -33,7 +33,7 @@ http {
   listen 80;
   listen 443;
   listen 9000;
-  listen 3306;
+  listen 5432;
   listen 6379;
   listen 8080;
   return 200 "fixture";
@@ -44,7 +44,8 @@ http {
 FIXTURES = {
     'nginx': ('app', {'app': 'nginx'}),
     'php': ('app', {'app': 'php'}),
-    'db': ('app', {'app': 'db'}),
+    'postgres': ('app', {'app': 'postgres'}),
+    'symmetricds': ('app', {'app': 'symmetricds'}),
     'redis': ('app', {'app': 'redis'}),
     'telegrambot': ('app', {'app': 'telegrambot'}),
     'unknown': ('app', {'app': 'unknown'}),
@@ -56,29 +57,32 @@ FIXTURES = {
 }
 
 CASES = [
-    ('traefik', 'nginx', 80, True),
-    ('nginx-exporter', 'nginx', 80, True),
-    ('blackbox', 'nginx', 80, True),
+    ('traefik', 'nginx', 8080, True),
+    ('nginx-exporter', 'nginx', 8080, True),
+    ('blackbox', 'nginx', 8080, True),
     ('nginx', 'php', 9000, True),
-    ('php', 'db', 3306, True),
+    ('php', 'postgres', 5432, True),
     ('php', 'redis', 6379, True),
-    ('blackbox', 'db', 3306, True),
+    ('php', 'telegrambot', 8080, True),
     ('alertmanager', 'telegrambot', 8080, True),
-    ('nginx', 'db', 3306, False),
+    ('blackbox', 'postgres', 5432, False),
+    ('nginx', 'postgres', 5432, False),
     ('nginx', 'redis', 6379, False),
-    ('redis', 'db', 3306, False),
+    ('redis', 'postgres', 5432, False),
     ('nginx', 'php', 8080, False),
-    ('php', 'nginx', 80, False),
-    ('php', 'telegrambot', 8080, False),
-    ('db', 'nginx-exporter', 80, False),
+    ('php', 'nginx', 8080, False),
+    ('postgres', 'nginx-exporter', 80, False),
     ('telegrambot', 'nginx-exporter', 443, False),
-    ('unknown', 'db', 3306, False),
+    ('unknown', 'postgres', 5432, False),
     ('unknown', 'redis', 6379, False),
-    ('unknown', 'nginx', 80, False),
+    ('unknown', 'nginx', 8080, False),
     ('blackbox', 'php', 9000, False),
-    ('alertmanager', 'nginx', 80, False),
-    ('wrong-namespace', 'db', 3306, False),
-    ('wrong-namespace', 'nginx', 80, False),
+    ('alertmanager', 'nginx', 8080, False),
+    ('wrong-namespace', 'postgres', 5432, False),
+    ('wrong-namespace', 'nginx', 8080, False),
+    ('symmetricds', 'postgres', 5432, False),
+    ('traefik', 'nginx', 80, False),
+    ('php', 'postgres', 9000, False),
 ]
 
 
@@ -223,10 +227,10 @@ class Suite:
             if role == 'app':
                 self.command(['-n', self.namespaces['app'], 'exec', name, '--',
                               'nslookup', 'kubernetes.default.svc.cluster.local'])
-        print('PASS DNS from all five application fixtures', flush=True)
+        print('PASS DNS from all application fixtures', flush=True)
         if failures:
             raise CheckError(f'{len(failures)} policy expectations failed')
-        print('PASS isolated NetworkPolicy suite; public HTTPS/VK, hostNetwork, NodePort and IPv6 not tested', flush=True)
+        print('PASS isolated NetworkPolicy suite; public HTTPS/Telegram, hostNetwork, NodePort and IPv6 not tested', flush=True)
 
     def cleanup(self):
         errors = []

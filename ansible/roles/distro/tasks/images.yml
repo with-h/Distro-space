@@ -59,18 +59,17 @@
         that:
           - distro_image_fingerprints.php is match('^[a-f0-9]{64}$')
           - distro_image_fingerprints.nginx is match('^[a-f0-9]{64}$')
-          - distro_image_fingerprints.mysql is match('^[a-f0-9]{64}$')
           - distro_image_fingerprints.redis is match('^[a-f0-9]{64}$')
           - not distro_telegram_enabled or distro_image_fingerprints.telegrambot is match('^[a-f0-9]{64}$')
         fail_msg: "The source context did not produce valid content fingerprints."
 
     - name: List enabled application deployments
       ansible.builtin.set_fact:
-        distro_image_names: "{{ ['php', 'nginx', 'mysql', 'redis'] + (['telegrambot'] if distro_telegram_enabled else []) }}"
+        distro_image_names: "{{ ['php', 'nginx', 'redis'] + (['telegrambot'] if distro_telegram_enabled else []) }}"
 
     - name: Inspect currently deployed application image references
       ansible.builtin.command:
-        argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', ('statefulset' if item in ['mysql', 'redis'] else 'deployment'), ('db' if item == 'mysql' else item), '--ignore-not-found', '-o', 'jsonpath={.spec.template.spec.containers[0].image}'] }}"
+        argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', ('statefulset' if item == 'redis' else 'deployment'), item, '--ignore-not-found', '-o', 'jsonpath={.spec.template.spec.containers[0].image}'] }}"
       loop: "{{ distro_image_names }}"
       register: distro_running_images
       changed_when: false
@@ -83,7 +82,6 @@
       ansible.builtin.set_fact:
         distro_php_image: "{{ distro_registry_server + '/' + distro_image_namespace + '/distro-php:src-' + distro_image_fingerprints.php }}"
         distro_nginx_image: "{{ distro_registry_server + '/' + distro_image_namespace + '/distro-nginx:src-' + distro_image_fingerprints.nginx }}"
-        distro_mysql_image: "{{ distro_registry_server + '/' + distro_image_namespace + '/distro-mysql:src-' + distro_image_fingerprints.mysql }}"
         distro_redis_image: "{{ distro_registry_server + '/' + distro_image_namespace + '/distro-redis:src-' + distro_image_fingerprints.redis }}"
 
     - name: Select desired Telegram image from its content fingerprint
@@ -98,7 +96,6 @@
             [
               {'name': 'php', 'package': 'distro-php', 'image': distro_php_image},
               {'name': 'nginx', 'package': 'distro-nginx', 'image': distro_nginx_image},
-              {'name': 'mysql', 'package': 'distro-mysql', 'image': distro_mysql_image},
               {'name': 'redis', 'package': 'distro-redis', 'image': distro_redis_image}
             ] +
             ([{'name': 'telegrambot', 'package': 'distro-telegrambot', 'image': distro_telegrambot_image}]
@@ -223,7 +220,7 @@
               - distro-check-php
               - php
               - -r
-              - 'foreach (["/var/www/localhost/src/controlls/php/config.php", "/var/www/localhost/src/controlls/php/classes/User.php"] as $p) { if (!is_readable($p)) exit(1); } foreach (["mysqli", "pdo_mysql", "mbstring", "session"] as $m) { if (!extension_loaded($m)) exit(1); }'
+              - 'foreach (["/var/www/localhost/src/controlls/php/config.php", "/var/www/localhost/src/controlls/php/classes/User.php"] as $p) { if (!is_readable($p)) exit(1); } foreach (["pdo_pgsql", "redis", "mbstring", "session"] as $m) { if (!extension_loaded($m)) exit(1); }'
           changed_when: false
           when: "'php' in (distro_images_to_build | map(attribute='name') | list)"
 

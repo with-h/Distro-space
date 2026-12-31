@@ -12,11 +12,17 @@
       ansible.builtin.command:
         argv: "{{ distro_kubectl + ['-n', item.namespace, 'get', 'secret', item.name, '-o', 'name'] }}"
       loop:
-        - {namespace: distro-space, name: mysql-secret}
-        - {namespace: distro-space, name: mysql-init}
         - {namespace: distro-space, name: postgres-secret}
+        - {namespace: distro-space, name: postgres-app-secret}
+        - {namespace: distro-space, name: redis-secret}
         - {namespace: monitoring, name: distro-grafana-admin}
       changed_when: false
+
+    - name: Verify existing PostgreSQL storage without provisioning
+      ansible.builtin.import_tasks: postgres-live-storage.yml
+
+    - name: Prepare PostgreSQL application credentials
+      ansible.builtin.import_tasks: postgres-app-secret.yml
 
     - name: Build and publish the versioned release on the VPS
       ansible.builtin.import_tasks: images.yml
@@ -40,6 +46,9 @@
       no_log: true
       when: distro_telegram_enabled
 
+    - name: Verify existing Redis credentials
+      ansible.builtin.import_tasks: redis-secret-verify.yml
+
     - name: Apply Redis, registry and optional Telegram credentials, leaving database credentials intact
       ansible.builtin.command:
         argv: "{{ distro_kubectl + ['apply', '-f', '-'] }}"
@@ -48,9 +57,6 @@
       changed_when: "'created' in distro_update_app_credentials.stdout or 'configured' in distro_update_app_credentials.stdout"
       no_log: true
       diff: false
-
-    - name: Prepare PostgreSQL application credentials
-      ansible.builtin.import_tasks: postgres-app-secret.yml
 
     - name: Update only Alertmanager routing, leaving Grafana and exporter passwords intact
       ansible.builtin.command:
@@ -61,6 +67,9 @@
       no_log: true
       diff: false
 
+    - name: Retire obsolete synchronization network permissions
+      ansible.builtin.import_tasks: retire-migration-network.yml
+
     - name: Update the application resources
       ansible.builtin.import_tasks: application.yml
 
@@ -69,12 +78,10 @@
 
     - name: Configure long-lived Cloudflare bans for Grafana login failures
       ansible.builtin.import_tasks: grafana-protection.yml
+      when: distro_grafana_protection_enabled
 
     - name: Reconcile persistent host SSH notifications
       ansible.builtin.import_tasks: ssh-alerts.yml
-
-    - name: Reconcile automated MySQL backups
-      ansible.builtin.import_tasks: mysql-backup.yml
 
     - name: Reconcile automated PostgreSQL backups
       ansible.builtin.import_tasks: postgres-backup.yml

@@ -1,0 +1,45 @@
+---
+- name: Verify StatefulSet retention and StorageClass
+  ansible.builtin.import_tasks: postgres-storage-verify.yml
+
+- name: Refuse stopped or deleting StatefulSet
+  ansible.builtin.assert:
+    that:
+      - distro_postgres_storage_sts.spec.replicas | int == 1
+      - distro_postgres_storage_sts.metadata.deletionTimestamp is not defined
+
+- name: Read existing PVC
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'get', 'pvc', 'postgres-data-postgres-0', '-o', 'json'] }}"
+  register: distro_pg_live_pvc
+  changed_when: false
+
+- name: Verify live PVC identity
+  ansible.builtin.assert:
+    that:
+      - (distro_pg_live_pvc.stdout | from_json).status.phase == 'Bound'
+      - (distro_pg_live_pvc.stdout | from_json).spec.storageClassName == distro_postgres_storage_class
+      - (distro_pg_live_pvc.stdout | from_json).metadata.deletionTimestamp is not defined
+
+- name: Read existing PV
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['get', 'pv', (distro_pg_live_pvc.stdout | from_json).spec.volumeName, '-o', 'json'] }}"
+  register: distro_pg_live_pv
+  changed_when: false
+
+- name: Verify live PV binding and retention
+  ansible.builtin.assert:
+    that:
+      - (distro_pg_live_pv.stdout | from_json).status.phase == 'Bound'
+      - (distro_pg_live_pv.stdout | from_json).spec.persistentVolumeReclaimPolicy == 'Retain'
+      - (distro_pg_live_pv.stdout | from_json).spec.storageClassName == distro_postgres_storage_class
+      - (distro_pg_live_pv.stdout | from_json).spec.claimRef.namespace == 'distro-space'
+      - (distro_pg_live_pv.stdout | from_json).spec.claimRef.name == 'postgres-data-postgres-0'
+      - (distro_pg_live_pv.stdout | from_json).spec.claimRef.uid == (distro_pg_live_pvc.stdout | from_json).metadata.uid
+      - (distro_pg_live_pv.stdout | from_json).metadata.deletionTimestamp is not defined
+
+- name: Wait for existing PostgreSQL
+  ansible.builtin.command:
+    argv: "{{ distro_kubectl + ['-n', 'distro-space', 'rollout', 'status', 'statefulset/postgres', '--timeout=300s'] }}"
+  changed_when: false
+

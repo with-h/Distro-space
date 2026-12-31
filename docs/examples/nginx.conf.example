@@ -1,3 +1,7 @@
+# Исторический пример раннего окружения. Не применять в production.
+# Актуальные конфигурации: config/nginx/nginx-main.conf и config/nginx/nginx-site.conf.
+# См. docs/wiki/02-edge-and-routing.md.
+
 server {
   listen 80;
   server_name _;

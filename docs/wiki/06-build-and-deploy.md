@@ -8,7 +8,7 @@ Workflow Checks выполняет проверки проекта на push и 
 
 Telegram-бот получает restart, если изменился односторонний fingerprint токена и ID чата. Fingerprint хранится в metadata Kubernetes Secret; значения Telegram credentials Ansible не выводит. При первом деплое после добавления fingerprint он записывается как baseline без дополнительного restart.
 
-После успешной проверки push в основную ветку workflow может перейти к job Deploy. Для commit только с корневым README и docs/ шаги развёртывания пропускаются. README в других каталогах (например, `k3s/migration-postgres/README.md`) текущий фильтр не относит к docs-only, поэтому его изменение может запустить обычный Deploy. Если GitHub API не может определить изменённые файлы, workflow безопасно продолжает Deploy, чтобы не потерять реальное изменение. Запуски продакшен-деплоя выполняются последовательно.
+После успешной проверки push в основную ветку workflow может перейти к job Deploy. Для commit только с корневым README и docs/ шаги развёртывания пропускаются. README в других каталогах (например, `k3s/postgres/README.md`) текущий фильтр не относит к docs-only, поэтому его изменение может запустить обычный Deploy. Если GitHub API не может определить изменённые файлы, workflow безопасно продолжает Deploy, чтобы не потерять реальное изменение. Запуски продакшен-деплоя выполняются последовательно.
 
 Проверки можно запускать локально через scripts/check.sh. На VM без Docker или PostgreSQL-образа группа postgres сообщает SKIP. GitHub Actions заранее загружает `postgres:17.12-bookworm` и требует выполнение интеграционного теста: аутентификация, UTF-8, ограничения, сохранение данных после restart, dump/restore и identity. Отсутствие образа в CI — ошибка. Проверка не использует производственные данные. Проверка работающего кластера описана отдельно в scripts/health.py; интеграционная проверка NetworkPolicy находится в scripts/security.py.
 
@@ -16,12 +16,11 @@ Telegram-бот получает restart, если изменился однос
 
 В репозитории есть несколько сценариев:
 
-- `ansible/site.yml` — базовая автоматизация отдельного нового сервера Ubuntu amd64: firewall, Fail2ban, k3s, Helm, приложение и мониторинг. После миграции требует дополнения для непрерывного запуска с нуля (см. предупреждение ниже).
+- `ansible/site.yml` — базовая автоматизация отдельного нового сервера Ubuntu amd64: firewall, Fail2ban, k3s, Helm, приложение и мониторинг. Включает первичную подготовку PostgreSQL, инициализацию схемы и проверку ролей.
 - `ansible/deploy.yml` — обновление уже подготовленного VPS. GitHub Actions запускает именно этот playbook; он не переинициализирует и не очищает БД.
 - `ansible/validate.yml` — локальная проверка шаблонов без подключения к серверу или кластеру.
 - `ansible/harden.yml` — отдельная настройка Fail2ban.
-- `ansible/postgres.yml` и `ansible/postgres-start.yml` — подготовка и контролируемый запуск PostgreSQL, вынесенные из обычного Deploy.
-- `ansible/symmetricds.yml` — отдельный сценарий инфраструктуры переноса; для production после миграции не требуется.
+- `ansible/postgres.yml` и `ansible/postgres-start.yml` — явно разрешаемые процедуры обслуживания и подготовки PostgreSQL; `site.yml` использует их задачи при чистой установке.
 
 Используется `ansible-core 2.20.1`, k3s `v1.31.5+k3s1`, Helm `v3.22.1` и chart `kube-prometheus-stack 92.14.1`. Дополнительные Ansible Galaxy-коллекции не нужны.
 
@@ -33,13 +32,20 @@ Telegram-бот получает restart, если изменился однос
 
 ~~~bash
 cd ansible
-cp inventory.example.yml inventory.yml
+cp -i inventory.example.yml inventory.yml
+mkdir -p -m 700 "$HOME/distro-infra"
+cp -i vault.example.yml "$HOME/distro-infra/deploy.vault.yml"
+chmod 600 "$HOME/distro-infra/deploy.vault.yml"
+# Заполни inventory и Vault в локальном редакторе, затем зашифруй Vault:
+ansible-vault encrypt "$HOME/distro-infra/deploy.vault.yml"
 ~~~
 
 Затем укажи новый сервер, домен, ссылки на образы и внешний Vault-файл с секретами. По умолчанию первичная установка загружает образы из registry; сборку на сервере включает параметр distro_build_images. Inventory и Vault игнорируются Git. Не помещай реальные значения секретов в README, команды или шаблоны примеров.
 
 > [!IMPORTANT]
-> После миграции `application.yml` требует готовый StatefulSet `postgres`, прикладную роль и доступ к таблице users до применения веб-приложения. Ни `site.yml`, ни обычный `deploy.yml` сейчас не импортируют подготовку и старт PostgreSQL в основной путь. Поэтому первичная установка на совсем пустой VPS не является завершённым однокомандным сценарием. Сначала необходимо подготовить namespace, хранилище, PostgreSQL и роли отдельными согласованными шагами. Старое восстановление MySQL через `distro_db_snapshot` явно запрещено; саморазвёртывание единым Bash-скриптом остаётся планом.
+> `site.yml` готовит новую PostgreSQL только при отсутствии StatefulSet, PVC и административного Secret. Частично созданные объекты, оставшийся PV соответствующего StorageClass, старый DB StatefulSet/PVC или orphan app Secret блокируют создание. Перед запуском нового pod применяется default-deny. Существующая БД проверяется без повторного применения StatefulSet; `deploy.yml` не вызывает provisioning. Старый параметр `distro_db_snapshot` запрещён. `--check` выполняет только preflight.
+
+Для чистого стенда необходимы выделенная Ubuntu amd64 (22.04+, не менее 3800 MiB RAM, swap отключён), проверенный SSH-ключ и sudo/root, доступ к зависимостям и реестру, пароль Redis (32–128 URL-safe символов), пароль Grafana длиной от 24 символов и два разных 64-символьных hex-пароля PostgreSQL. Используй отдельные тестовые домен, credentials и образы/registry; не включай production Telegram/Cloudflare на тестовом сервере. Для host-only стенда без Cloudflare preflight допускает только `ansible_host` и `distro_node_ip` из `192.168.56.x`, домен `.test`, `distro_grafana_protection_enabled: false`, `distro_telegram_enabled: false`, `distro_ingress_host_enabled: false`. Явно укажи `distro_node_ip`, если default route VM идёт через NAT. При сборке на VPS требуются registry auth и `distro_image_namespace`; иначе указываются закреплённые ссылки на готовые образы. Локальная VM разработки может выполнять статические проверки и Git, сборка и security-gate выполняются на GitHub Actions.
 
 PostgreSQL хранится на постоянном томе 5 GiB, с отдельным StorageClass `local-path-postgres` и Retain. Хранилище Grafana, Prometheus и Alertmanager в новой установке временное по умолчанию; его можно включить параметром `distro_monitoring_persistence`. Публикация Grafana для нового окружения не открывается автоматически.
 
@@ -50,12 +56,12 @@ cd project-directory
 bash scripts/check.sh --only ansible
 ~~~
 
-Пример входа в сценарий первичной установки приведён для обслуживаемого нового сервера после подготовки prerequisites PostgreSQL, inventory и внешнего Vault-файла; это не полностью автоматизированный runbook с нуля:
+Пример входа в сценарий первичной установки приведён для обслуживаемого нового сервера после подготовки SSH, inventory и внешнего Vault-файла; PostgreSQL подготавливается самим `site.yml`:
 
 ~~~bash
 cd ansible
 ansible-playbook -i inventory.yml site.yml \
-  -e @/absolute/path/deploy.vault.yml \
+  -e "@$HOME/distro-infra/deploy.vault.yml" \
   --ask-vault-pass --ask-become-pass
 ~~~
 
@@ -65,19 +71,20 @@ Terraform-конфигурации в репозитории пока нет. Т
 
 ## Образы
 
-Buildah собирает PHP, Nginx, MySQL, Redis и Telegram bot из очищенного build context и публикует образы в GHCR. Скрипт scripts/prepare-build-context.py строит этот контекст по allowlist и считает отдельный fingerprint для каждого образа.
+Buildah собирает PHP, Nginx, Redis и опциональный Telegram bot из очищенного build context и публикует образы в GHCR. Скрипт scripts/prepare-build-context.py строит этот контекст по allowlist и считает отдельный fingerprint для каждого образа.
 
-Redis и оставшийся legacy-образ MySQL собираются на закреплённых официальных образах с обновлением пакетов ОС. MySQL-образ ещё входит в список сборки, но не применяется к production StatefulSet. PostgreSQL использует отдельный официальный образ `postgres:17.12-bookworm`, закреплённый digest в манифесте. PHP-образ включает PDO pgsql, PDO MySQL, mysqli, PhpRedis и клиент PostgreSQL 17.
+Redis собирается на версионированном официальном образе с обновлением пакетов ОС. PostgreSQL использует отдельный официальный образ `postgres:17.12-bookworm`, закреплённый digest в манифесте. PHP-образ включает PDO pgsql, PhpRedis и клиент PostgreSQL 17.
 
 Входы образов различаются:
 
 - PHP: PHP-контроллеры и классы, runtime-конфигурационный шаблон и Dockerfile PHP;
 - Nginx: публичные страницы, CSS, JavaScript, изображения и конфигурация Nginx;
+- Redis: `Docker/Dockerfile.redis`;
 - Telegram bot: Go-исходник, Go-модульные файлы и Dockerfile бота.
 
-Если fingerprint совпадает с текущим образом, этот образ переиспользуется. Если меняется fingerprint, Kubernetes меняет ссылку образа в Deployment и делает rollout соответствующего компонента. Например, изменение только CSS меняет Nginx-образ; изменение обработчика успешного входа администратора меняет PHP и Telegram bot, потому что обе стороны этого обмена меняются.
+Если fingerprint совпадает с текущим образом, этот образ переиспользуется. Если меняется fingerprint, Kubernetes меняет ссылку образа в Deployment и делает rollout соответствующего компонента. Например, изменение только CSS меняет Nginx-образ; изменение только PHP-обработчика меняет PHP-образ; образ Telegram bot меняется, если изменились его собственные входы.
 
-Скрипт сборки перечисляет Git-файлы только из src/ и public/, затем копирует оттуда разрешённые типы файлов и необходимые Docker-конфигурации. docs/wiki/ и остальные каталоги не попадают в build context. Помимо build context Ansible отдельно передаёт перечисленные манифесты и управляемый установщик SSH-алертов. Ansible копирует манифесты только из списка resources базового Kustomization после исключения MySQL. PostgreSQL имеет отдельный lifecycle. Локальные секреты, env-файлы, дампы базы и README также исключены. Runtime credentials передаются отдельно средствами GitHub Actions, Ansible и Kubernetes Secret.
+Скрипт сборки перечисляет Git-файлы только из src/ и public/, затем копирует оттуда разрешённые типы файлов и необходимые Dockerfile из `Docker/`, конфигурации из `config/php/` и `config/nginx/`, а при включении бота — файлы из `Alerts/`. Документация и файлы вне явно разрешённых входов не попадают в build context. Помимо build context Ansible отдельно передаёт перечисленные манифесты и управляемый установщик SSH-алертов. Ansible копирует манифесты только из списка resources базового Kustomization. PostgreSQL имеет отдельный lifecycle. Локальные секреты, env-файлы, дампы базы и README также исключены. Runtime credentials передаются отдельно средствами GitHub Actions, Ansible и Kubernetes Secret.
 
 Для Redis задайте `distro_redis_password` в вашем внешнем зашифрованном Ansible Vault-файле: случайная URL-safe строка длиной не менее 32 символов. Не добавляйте пароль в репозиторий. Deploy применяет отдельный Kubernetes Secret до StatefulSet и PHP Deployment; Redis остаётся в `protected-mode`, а пароль не попадает в аргументы процесса Redis.
 
@@ -87,31 +94,27 @@ Redis и оставшийся legacy-образ MySQL собираются на 
 
 ~~~mermaid
 flowchart TD
-    Push["Push или pull request"] --> Checks["GitHub Actions: Checks"]
-    Checks -->|ошибка| Stop["Deploy не запускается"]
-    Checks -->|успешный push в основную ветку| DocsOnly{"Изменились только README и docs?"}
-    DocsOnly -->|Да| Skip["Deploy пропускается"]
-    DocsOnly -->|Нет| Ansible["Ansible Deploy"]
-    Ansible --> Context["Allowlist build context"]
-    Context --> Fingerprint{"Изменился fingerprint образа?"}
-    Fingerprint -->|Да| Build["Buildah собирает нужный образ"]
-    Build --> Registry["GHCR"]
-    Fingerprint -->|Нет| Reuse["Текущий образ переиспользуется"]
-    Registry --> Apply["Ansible обновляет Kubernetes-ресурсы"]
-    Reuse --> Apply
-    Ansible --> PG["Проверка существующего PostgreSQL и доступа"]
-    PG --> Apply
-    Apply --> Ready["Ожидание Redis и web, PDO pgsql, мониторинг"]
-    Ready --> Verify["Backup timers и health-check"]
+    Push["Push / PR"] --> Checks["Checks + Security"]
+    Checks -->|ошибка| Stop["Остановка"]
+    Checks -->|успех, актуальный push в main| DocsOnly{"Только README и docs?"}
+    DocsOnly -->|да| Skip["Без Deploy"]
+    DocsOnly -->|нет| Ansible["deploy.yml"]
+    Ansible --> PG["SSH, Secrets, PostgreSQL PVC/PV и пароль"]
+    PG --> Fingerprint["Buildah / GHCR: сборка или повторное использование"]
+    Fingerprint --> Apply["Credentials, очистка legacy policy, rollout приложения"]
+    Apply --> Ready["PDO pgsql, мониторинг"]
+    Ready --> Verify["SSH alerts, backup timer, health-check"]
 ~~~
 
-1. GitHub Actions проверяет commit.
-2. Ansible проверяет, что целевой сервер уже управляется проектом.
-3. Изменившиеся образы собираются и публикуются в GHCR.
-4. Ansible требует существующий PostgreSQL, применяет Secret приложения и проверяет аутентификацию.
-5. Обновляются PHP, Nginx, Redis и опциональный Telegram bot; MySQL не входит в overlay. После rollout проверяется драйвер и соединение PDO.
-6. При наличии legacy StatefulSet MySQL после успешной проверки PHP сохраняется PVC, удаляются StatefulSet и Service. Мониторинг удаляет старый exporter и probe, применяет текущие правила.
-7. Настраиваются retention, SSH-уведомления и резервное копирование; итоговый health-check проверяет PostgreSQL через PHP, страницы, сессии и мониторинг.
+1. Checks и Security проверяют коммит; Deploy допускается только для актуального `main` и не для docs-only.
+2. Ansible выполняет preflight, проверку SSH-ключа, наличие Secrets и идентичность PostgreSQL PVC/PV; проверяет пароль прикладной роли без его смены.
+3. Изменившиеся образы собираются Buildah и публикуются в GHCR; неизменные переиспользуются.
+4. Проверяется Redis, применяются разрешённые runtime credentials и маршрутизация Alertmanager.
+5. Проверяется остановка прежнего DB и SymmetricDS; удаляются только четыре известные устаревшие NetworkPolicy. Обновляются Redis, PHP, Nginx, опциональный Telegram bot. После rollout проверяются PDO и запрос к `users`.
+6. Если остались остановленные legacy StatefulSet/Service MySQL, выполняется их контролируемая очистка с сохранением PVC; старый exporter и probe удаляются мониторингом.
+7. Настраиваются retention, мониторинг, SSH-уведомления, защита Grafana (если включена), PostgreSQL backup timer и итоговый health-check.
+
+Деплой не атомарен: сбой после начала rollout может оставить часть компонентов обновлённой. При отказе исследуй конкретную задачу и только затем повторяй релиз; автоматического полного rollback нет.
 
 Обычный Deploy не очищает данные PostgreSQL, не заменяет постоянный том и не применяет изменения схемы автоматически. Изменение БД требует отдельной миграции с планом совместимости и резервным копированием.
 
@@ -119,7 +122,7 @@ Docker Compose и ранние Compose-файлы не являются теку
 
 Пакеты и права прикладных образов, внутреннее подключение nginx и smoke-проверки описаны в [разделе безопасности](08-security-scanning.md#обновление-прикладных-образов-после-первого-сканирования). Прикладные образы должны проходить функциональные проверки и строгий security-gate до деплоя.
 
-Redis получает imagePullSecrets при приватном реестре. Старый MySQL-образ пока участвует в build pipeline; PostgreSQL не собирается Buildah в обычном Deploy. Имена и размеры существующих PVC не меняются. Пересборка не копирует README или wiki на целевой сервер.
+Redis получает imagePullSecrets при приватном реестре. PostgreSQL не собирается Buildah в обычном Deploy. Имена и размеры существующих PVC не меняются. Пересборка не копирует README или wiki на целевой сервер.
 
 ## Настройки GitHub Actions
 
@@ -155,30 +158,13 @@ Deploy на VPS собирает приватные образы из очище
 
 Ручной запуск `Checks` с параметром `vps_host` выполняет только проверку сетевой доступности VPS: SSH-баннер и HTTPS-доступ к GitHub/GHCR. Вход по SSH и Deploy в этом режиме не выполняются. Без этого параметра доступны обычные проверки.
 
-## Исторический этап: MySQL без root
+## PostgreSQL: жизненный цикл
 
-> [!NOTE]
-> Следующие абзацы описывают этап до миграции. MySQL StatefulSet больше не участвует в рабочем Deploy; прежние preflight-проверки удаления/замены образа не считаются текущим механизмом PostgreSQL.
+Для обычного Deploy обязательны `postgres-secret` и `postgres-app-secret`. `postgres-app-secret.yml` проверяет совпадение переданного пароля с действующим Secret и соединение с `distro_app`; Secret создаётся только при отсутствии в сценарии подготовки, но не ротируется неявно. `deploy.yml` требует его наличие заранее. Пароль администратора для обычного обновления не требуется.
 
-Раньше официальный entrypoint начинал работу от root, исправлял владельца каталога БД и затем запускал сервер от mysql. Тогда контейнер стал запускаться под UID/GID 999:999; автоматического chown при старте нет. Идентификатор пользователя самого сервера остаётся прежним.
+`site.yml` запускает `postgres-provision.yml`: на чистой системе создаёт подготовительные ресурсы с `replicas: 0`, затем контролируемо запускает и инициализирует одну реплику. На существующей системе проверяет состояние хранилища и роли. Не применяй исходный Kustomization PostgreSQL напрямую поверх работающей БД.
 
-До миграции перед применением StatefulSet Ansible проверял владельца существующих файлов БД и доступность корня тома для UID/GID 999 по метаданным внутри текущего pod. При владельце, отличном от UID 999, недоступном pod или ошибке проверки деплой останавливается до замены pod. Скрипт не выводит содержимое и имена файлов БД и не меняет права. Исправление владельца требует отдельной проверки и согласования; PVC не пересоздаётся.
-
-Startup probe допускает до 10 минут запуска, прежде чем вступит в действие обычная liveness-проверка. Startup и readiness выполняют авторизованный SELECT 1; пароль передаётся через окружение клиента, а не аргумент командной строки. Ansible ожидал rollout MySQL до 12 минут. Эти проверки подтверждают доступность SQL, но не проверяют совместимость схемы приложения.
-
-Постоянные файлы БД остаются на прежнем PVC, временные файлы и сокет используют отдельные временные тома. Для local-path необходимо учитывать фактический тип PV: fsGroup работает не со всеми вариантами хранения. Успешная проверка владельца не доказывает исправность диска, свободное место или совместимость версии БД на целевом сервере. Перед обновлением требуется актуальная резервная копия; запуск и сохранение тестовой записи проверяются отдельно на временных данных.
-
-Перед заменой образа Ansible также сверял версию текущего бинарного файла сервера: допускается только ветка 8.0, не новее закреплённой версии 8.0.46. Неявный downgrade и переход между major-ветками блокируются. Репозитории MySQL исключены из обновления пакетов ОС. Сборка дополнительно проверяет, что закреплённая версия mysqld сохранена.
-
-
-## PostgreSQL после переключения
-
-Для существующего VPS обычный Deploy использует `postgres-app-secret` и проверяет совпадение пароля с ролью `distro_app`; применение Secret не меняет пароль самой роли. `postgres.yml` и `postgres-start.yml` — подготовительные playbook миграции с явными флагами разрешения, проверками PVC и режима start/resume. Не запускай подготовку поверх работающего PostgreSQL и не применяй исходный StatefulSet с `replicas: 0` в production.
-
-> [!WARNING]
-> Остатки прежнего стека в коммите `3c92f58`: update-only проверяет наличие `mysql-secret` и `mysql-init`, сборка ещё включает MySQL, а оба backup timer управляются прежним флагом `distro_mysql_backup_enabled`. Первичная установка также ещё требует MySQL credentials в preflight и создаёт старые Secrets. Это технический долг, а не зависимость PHP от MySQL. Нельзя удалять старые Secrets до согласованного изменения preflight; отключение общего флага отключает и PostgreSQL backup.
-
-Подробности: [миграция](migration.md), [PostgreSQL lifecycle](../../k3s/migration-postgres/README.md), [резервные копии](07-operations.md#резервное-копирование-postgresql).
+Начальная схема — [k3s/postgres/schema.sql](../../k3s/postgres/schema.sql). Для будущих изменений существующих таблиц нужна отдельная миграция. Сценарии, которыми ранее выполняли перенос MySQL, описаны в [истории миграции](migration.md), а новая архитектура — в [отчёте о рефакторинге](../refactoring.md).
 
 ## SSH на VPS
 
@@ -285,21 +271,21 @@ flowchart TD
     CHECKS["GitHub Actions: Checks"] -->|успешные проверки и подходящий commit в main| DEPLOY["ansible/deploy.yml"]
     DEPLOY --> UPDATE["tasks/update.yml"]
     UPDATE --> UPREFLIGHT["Preflight, проверка SSH-ключа и существующих credentials"]
-    UPREFLIGHT --> UIMAGES["Сборка образов и обновление credentials"]
-    UIMAGES --> UAPP["Проверка PostgreSQL, приложение и мониторинг"]
+    UPREFLIGHT --> UIMAGES["Проверка PostgreSQL, сборка образов и credentials"]
+    UIMAGES --> UAPP["Очистка старых сетевых разрешений, приложение и мониторинг"]
     UAPP --> UVERIFY["Защита Grafana, SSH, backup timers и health-check"]
 
     SITE["ansible/site.yml"] --> MAIN["Роль distro: tasks/main.yml"]
     MAIN --> SPREFLIGHT["Preflight, firewall, Fail2ban и проверка SSH-ключа"]
     SPREFLIGHT --> SBOOT["Установка k3s и Helm"]
-    SBOOT --> SAPP["Образы, credentials и приложение с готовым PostgreSQL"]
+    SBOOT --> SAPP["Образы, credentials, PostgreSQL provisioning и приложение"]
     SAPP --> SVERIFY["Мониторинг, SSH, backup timers и health-check"]
 
     VALIDATE["ansible/validate.yml"] --> TEMPLATES["Локальные проверки и рендер шаблонов без подключения к VPS"]
     HARDEN["ansible/harden.yml"] --> FAIL2BAN["Отдельная настройка Fail2ban"]
 ```
 
-Подготовка пустой PostgreSQL выполняется отдельными playbook, не вызываемыми из обычного application-deploy. Update-only Deploy сохраняет существующие данные и не выполняет миграции схемы автоматически.
+Подготовка пустой PostgreSQL включена в `site.yml`; отдельные playbook сохраняются для явно разрешённых операций обслуживания. Обычный application-deploy не вызывает provisioning. Update-only Deploy сохраняет существующие данные и не выполняет миграции схемы автоматически.
 
 ## Навигация по Ansible
 
@@ -312,8 +298,9 @@ flowchart TD
 | [defaults/main.yml](../../ansible/roles/distro/defaults/main.yml) | Значения параметров по умолчанию |
 | [tasks/](../../ansible/roles/distro/tasks/) | Preflight, SSH, firewall, bootstrap, образы, credentials, приложение, мониторинг и итоговые проверки |
 | [templates/](../../ansible/roles/distro/templates/) | Шаблоны ресурсов Kubernetes и конфигураций |
-| [files/schema.sql](../../ansible/roles/distro/files/schema.sql) | Историческая схема MySQL |
-| [pgdb.sql](../../pgdb.sql) | Прикладная схема PostgreSQL |
+| [schema.sql](../../k3s/postgres/schema.sql) | Единственная начальная схема PostgreSQL |
+| [postgres-provision.yml](../../ansible/roles/distro/tasks/postgres-provision.yml) | Выбор первичной установки или проверки существующей БД |
+| [postgres-live-storage.yml](../../ansible/roles/distro/tasks/postgres-live-storage.yml) | Проверки существующих StatefulSet/PVC/PV |
 | [postgres.yml](../../ansible/postgres.yml) | Явная подготовка PostgreSQL |
 | [postgres-start.yml](../../ansible/postgres-start.yml) | Контролируемый старт/возобновление PostgreSQL |
 | [postgres-backup.yml](../../ansible/roles/distro/tasks/postgres-backup.yml) | Хостовая автоматизация PostgreSQL backup |

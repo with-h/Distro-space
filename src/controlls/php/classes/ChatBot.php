@@ -68,9 +68,7 @@ class ChatBot extends BaseModel {
     }
 
     public function getHistoryPage(int $userId, int $before = 0): array {
-        $dateCondition = $this->db->getDriver() === 'pgsql'
-            ? "CURRENT_TIMESTAMP - INTERVAL '30 days'"
-            : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
+        $dateCondition = "CURRENT_TIMESTAMP - INTERVAL '30 days'";
 
         $sql = "SELECT id, message, bot_response, created_at
                 FROM chat_messages
@@ -133,9 +131,7 @@ class ChatBot extends BaseModel {
     public function getDialogsByDay($days = 7) {
         $days = (int)$days;
 
-        $dateCondition = $this->db->getDriver() === 'pgsql'
-            ? "CURRENT_TIMESTAMP - (CAST(? AS INTEGER) * INTERVAL '1 day')"
-            : "DATE_SUB(NOW(), INTERVAL ? DAY)";
+        $dateCondition = "CURRENT_TIMESTAMP - (CAST(? AS INTEGER) * INTERVAL '1 day')";
 
         $sql = "SELECT DATE(created_at) as date, COUNT(*) as count
                 FROM {$this->table}

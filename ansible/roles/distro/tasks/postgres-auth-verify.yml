@@ -27,7 +27,7 @@
       esac
 
       case "$1" in
-        distro_pg_admin|distro_app|distro_repl)
+        distro_pg_admin|distro_app)
           ;;
         *)
           exit 46
@@ -115,8 +115,6 @@
     - username: "{{ distro_postgres_app_user }}"
       password: "{{ distro_postgres_app_password }}"
 
-    - username: "{{ distro_postgres_replication_user }}"
-      password: "{{ distro_postgres_replication_password }}"
   register: distro_postgres_auth_result
   changed_when: false
   failed_when: false
@@ -208,12 +206,12 @@
 - name: Require successful authentication for every PostgreSQL role
   ansible.builtin.assert:
     that:
-      - distro_postgres_auth_report | length == 3
+      - distro_postgres_auth_report | length == 2
       - >-
         distro_postgres_auth_report
         | selectattr('authenticated', 'equalto', true)
         | list
-        | length == 3
+        | length == 2
     fail_msg: >-
       PostgreSQL authentication validation failed.
       Review the sanitized authentication report.
@@ -249,7 +247,6 @@
   loop:
     - "{{ distro_postgres_admin_user }}"
     - "{{ distro_postgres_app_user }}"
-    - "{{ distro_postgres_replication_user }}"
   register: distro_postgres_invalid_auth
   changed_when: false
   failed_when: >-

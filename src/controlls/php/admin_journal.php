@@ -37,9 +37,7 @@ function journalPage(array $rows, string $cursorColumn, string $key): array {
 }
 
 function journalLogins(Database $db, int $before): array {
-    $cutoff = $db->getDriver() === 'pgsql'
-        ? "CURRENT_TIMESTAMP - INTERVAL '30 days'"
-        : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
+    $cutoff = "CURRENT_TIMESTAMP - INTERVAL '30 days'";
 
     $sql = "SELECT l.id, l.user_id, u.name AS user_name, l.created_at
             FROM logs l LEFT JOIN users u ON u.id = l.user_id
@@ -56,9 +54,7 @@ function journalLogins(Database $db, int $before): array {
 }
 
 function journalChats(Database $db, int $before): array {
-    $cutoff = $db->getDriver() === 'pgsql'
-        ? "CURRENT_TIMESTAMP - INTERVAL '30 days'"
-        : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
+    $cutoff = "CURRENT_TIMESTAMP - INTERVAL '30 days'";
 
     // Apply the cursor after grouping, so older messages do not repeat a chat.
     $sql = "SELECT m.id AS last_id, m.user_id, u.name AS user_name,

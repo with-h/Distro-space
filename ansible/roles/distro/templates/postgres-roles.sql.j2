@@ -13,25 +13,15 @@ CREATE ROLE distro_app
     CONNECTION LIMIT 15
     PASSWORD '{{ distro_postgres_app_password | replace("'", "''") }}';
 
-CREATE ROLE distro_repl
-    LOGIN
-    NOSUPERUSER
-    NOCREATEDB
-    NOCREATEROLE
-    NOREPLICATION
-    NOBYPASSRLS
-    CONNECTION LIMIT 5
-    PASSWORD '{{ distro_postgres_replication_password | replace("'", "''") }}';
-
 REVOKE ALL ON DATABASE chatbot_support FROM PUBLIC;
 
 GRANT CONNECT ON DATABASE chatbot_support
-    TO distro_app, distro_repl;
+    TO distro_app;
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA public
-    TO distro_app, distro_repl;
+    TO distro_app;
 
 GRANT SELECT, INSERT, UPDATE, DELETE
     ON TABLE
@@ -42,18 +32,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE
         public.logs
     TO distro_app;
 
-GRANT SELECT, INSERT, UPDATE, DELETE
-    ON TABLE
-        public.users,
-        public.support_requests,
-        public.chat_messages,
-        public.bot_knowledge_base,
-        public.logs
-    TO distro_repl;
-
 GRANT USAGE, SELECT
     ON ALL SEQUENCES IN SCHEMA public
-    TO distro_app, distro_repl;
+    TO distro_app;
 
 GRANT SELECT ON TABLE public.schema_version
     TO distro_app;

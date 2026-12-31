@@ -22,7 +22,7 @@ class HardeningTests(unittest.TestCase):
 
     def test_nginx_route_probe_and_policy_ports_stay_consistent(self):
         config = (
-            ROOT / 'ansible/roles/distro/files/nginx-site.conf'
+            ROOT / 'config/nginx/nginx-site.conf'
         ).read_text()
 
         listen = int(re.search(r'listen ([0-9]+);', config).group(1))
@@ -64,12 +64,6 @@ class HardeningTests(unittest.TestCase):
 
     def test_database_volume_identity_and_write_paths(self):
         databases = [
-            (
-                'mysql-statefulset.yaml',
-                'db',
-                'db-data',
-                '/var/lib/mysql'
-            ),
             (
                 'redis-statefulset.yaml',
                 'redis',
@@ -284,25 +278,13 @@ class HardeningTests(unittest.TestCase):
             deletion_command
         )
 
-    def test_mysql_startup_probe_configuration_remains_valid(self):
-        # Legacy manifest is retained as a backup/reference artifact,
-        # but is excluded from the PostgreSQL production overlay.
-        doc = load_yaml(
-            ROOT / 'k3s/base/mysql-statefulset.yaml'
-        )
-
-        container = doc['spec']['template']['spec']['containers'][0]
-        probe = container['startupProbe']
-
-        self.assertEqual(
-            probe['periodSeconds'] * probe['failureThreshold'],
-            600
-        )
-
-        self.assertIn(
-            'SELECT 1',
-            probe['exec']['command'][-1]
-        )
+    def test_postgres_startup_probe_and_volume_retention(self):
+        docs = list(yaml.safe_load_all((ROOT / 'k3s/postgres/postgres.yaml').read_text()))
+        sts = next(doc for doc in docs if doc['kind'] == 'StatefulSet')
+        self.assertEqual(sts['spec']['replicas'], 0)
+        self.assertEqual(sts['spec']['persistentVolumeClaimRetentionPolicy'], {'whenDeleted': 'Retain', 'whenScaled': 'Retain'})
+        self.assertEqual(sts['spec']['volumeClaimTemplates'][0]['metadata']['name'], 'postgres-data')
+        self.assertIn('schema_version', sts['spec']['template']['spec']['containers'][0]['startupProbe']['exec']['command'][-1])
 
     def test_postgres_overlay_does_not_patch_missing_mysql_statefulset(self):
         template = (
