@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="398" viewBox="0 0 920 398" role="img" aria-labelledby="title desc">
 <title id="title">Distro-space public service status</title>
-<desc id="desc">Last result: Operational. Observed uptime: 100.00%. Coverage: 3.8 percent. Updated 2027-01-01 05:50 UTC.</desc>
+<desc id="desc">Last result: Operational. Observed uptime: 100.00%. Coverage: 3.8 percent. Updated 2027-01-01 05:55 UTC.</desc>
 <rect x="0.5" y="0.5" width="919" height="397" rx="13" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="21" font-weight="650" fill="#1f2328" text-anchor="start">Distro-space / Service status</text>
 <text x="24" y="55" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">distro-space.xyz  ·  Public HTTPS via Cloudflare</text>
@@ -13,7 +13,7 @@
 <text x="36" y="144" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">Successful / valid checks</text>
 <rect x="246" y="72" width="206" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="258" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="550" fill="#59636e" text-anchor="start">Avg. response · 24h</text>
-<text x="258" y="122" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" font-weight="650" fill="#1f2328" text-anchor="start">679 ms</text>
+<text x="258" y="122" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="25" font-weight="650" fill="#1f2328" text-anchor="start">678 ms</text>
 <text x="258" y="144" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">HTTPS · successful checks</text>
 <rect x="468" y="72" width="206" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="480" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="12" font-weight="550" fill="#59636e" text-anchor="start">Incidents · 90d</text>
@@ -114,7 +114,7 @@
 <rect x="857.24" y="192" width="7.4" height="27" rx="2" fill="#1a7f37" opacity="0.92"><title>2026-12-29: 286/288 valid checks, 0 failed</title></rect>
 <rect x="866.93" y="192" width="7.4" height="27" rx="2" fill="#9a6700" opacity="0.92"><title>2026-12-30: 288/288 valid checks, 0 failed</title></rect>
 <rect x="876.62" y="192" width="7.4" height="27" rx="2" fill="#1a7f37" opacity="0.92"><title>2026-12-31: 288/288 valid checks, 0 failed</title></rect>
-<rect x="886.31" y="192" width="7.4" height="27" rx="2" fill="#1a7f37" opacity="0.92"><title>2027-01-01: 71/71 valid checks, 0 failed</title></rect>
+<rect x="886.31" y="192" width="7.4" height="27" rx="2" fill="#1a7f37" opacity="0.92"><title>2027-01-01: 72/72 valid checks, 0 failed</title></rect>
 <text x="24" y="236" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">89 days ago</text>
 <text x="896" y="236" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">Today</text>
 <rect x="238" y="227" width="8" height="8" rx="2" fill="#1a7f37"/>
@@ -134,56 +134,56 @@
 <text x="70" y="319.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">400 ms</text>
 <line x1="78" y1="286.0" x2="896" y2="286.0" stroke="#d0d7de" stroke-dasharray="3 4"/>
 <text x="70" y="290.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">800 ms</text>
-<circle cx="78.0" cy="296.15" r="2.5" fill="#1a7f37"/>
-<line x1="78.00" y1="296.15" x2="113.57" y2="294.19" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="113.57" cy="294.19" r="2.5" fill="#1a7f37"/>
-<line x1="113.57" y1="294.19" x2="149.13" y2="294.19" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="149.13" cy="294.19" r="2.5" fill="#1a7f37"/>
-<line x1="149.13" y1="294.19" x2="184.70" y2="294.48" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="184.7" cy="294.48" r="2.5" fill="#1a7f37"/>
-<line x1="184.70" y1="294.48" x2="220.26" y2="298.32" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="220.26" cy="298.32" r="2.5" fill="#1a7f37"/>
-<line x1="220.26" y1="298.32" x2="255.83" y2="296.00" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="255.83" cy="296.0" r="2.5" fill="#1a7f37"/>
-<line x1="255.83" y1="296.00" x2="291.39" y2="292.96" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="291.39" cy="292.96" r="2.5" fill="#1a7f37"/>
-<line x1="291.39" y1="292.96" x2="326.96" y2="296.95" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="326.96" cy="296.95" r="2.5" fill="#1a7f37"/>
-<line x1="326.96" y1="296.95" x2="362.52" y2="298.62" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="362.52" cy="298.62" r="2.5" fill="#1a7f37"/>
-<line x1="362.52" y1="298.62" x2="398.09" y2="294.19" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="398.09" cy="294.19" r="2.5" fill="#1a7f37"/>
-<line x1="398.09" y1="294.19" x2="433.65" y2="290.13" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="433.65" cy="290.13" r="2.5" fill="#1a7f37"/>
-<line x1="433.65" y1="290.13" x2="469.22" y2="293.32" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="469.22" cy="293.32" r="2.5" fill="#1a7f37"/>
-<line x1="469.22" y1="293.32" x2="504.78" y2="294.77" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="504.78" cy="294.77" r="2.5" fill="#1a7f37"/>
-<line x1="504.78" y1="294.77" x2="540.35" y2="296.15" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="540.35" cy="296.15" r="2.5" fill="#1a7f37"/>
-<line x1="540.35" y1="296.15" x2="575.91" y2="295.43" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="575.91" cy="295.43" r="2.5" fill="#1a7f37"/>
-<line x1="575.91" y1="295.43" x2="611.48" y2="288.68" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="611.48" cy="288.68" r="2.5" fill="#1a7f37"/>
-<line x1="611.48" y1="288.68" x2="647.04" y2="298.54" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="647.04" cy="298.54" r="2.5" fill="#1a7f37"/>
-<line x1="647.04" y1="298.54" x2="682.61" y2="294.05" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="682.61" cy="294.05" r="2.5" fill="#1a7f37"/>
-<line x1="682.61" y1="294.05" x2="718.17" y2="291.94" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="718.17" cy="291.94" r="2.5" fill="#1a7f37"/>
-<line x1="718.17" y1="291.94" x2="753.74" y2="290.93" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="753.74" cy="290.93" r="2.5" fill="#1a7f37"/>
-<line x1="753.74" y1="290.93" x2="789.30" y2="295.28" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="789.3" cy="295.28" r="2.5" fill="#1a7f37"/>
-<line x1="789.30" y1="295.28" x2="824.87" y2="296.30" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="824.87" cy="296.3" r="2.5" fill="#1a7f37"/>
-<line x1="824.87" y1="296.30" x2="860.43" y2="296.58" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="860.43" cy="296.58" r="2.5" fill="#1a7f37"/>
-<line x1="860.43" y1="296.58" x2="896.00" y2="295.93" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
-<circle cx="896.0" cy="295.93" r="2.5" fill="#1a7f37"/>
+<circle cx="78.0" cy="297.75" r="2.5" fill="#1a7f37"/>
+<line x1="78.00" y1="297.75" x2="113.57" y2="292.89" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="113.57" cy="292.89" r="2.5" fill="#1a7f37"/>
+<line x1="113.57" y1="292.89" x2="149.13" y2="295.28" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="149.13" cy="295.28" r="2.5" fill="#1a7f37"/>
+<line x1="149.13" y1="295.28" x2="184.70" y2="293.98" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="184.7" cy="293.98" r="2.5" fill="#1a7f37"/>
+<line x1="184.70" y1="293.98" x2="220.26" y2="298.47" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="220.26" cy="298.47" r="2.5" fill="#1a7f37"/>
+<line x1="220.26" y1="298.47" x2="255.83" y2="295.43" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="255.83" cy="295.43" r="2.5" fill="#1a7f37"/>
+<line x1="255.83" y1="295.43" x2="291.39" y2="292.52" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="291.39" cy="292.52" r="2.5" fill="#1a7f37"/>
+<line x1="291.39" y1="292.52" x2="326.96" y2="296.73" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="326.96" cy="296.73" r="2.5" fill="#1a7f37"/>
+<line x1="326.96" y1="296.73" x2="362.52" y2="298.69" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="362.52" cy="298.69" r="2.5" fill="#1a7f37"/>
+<line x1="362.52" y1="298.69" x2="398.09" y2="293.18" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="398.09" cy="293.18" r="2.5" fill="#1a7f37"/>
+<line x1="398.09" y1="293.18" x2="433.65" y2="291.65" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="433.65" cy="291.65" r="2.5" fill="#1a7f37"/>
+<line x1="433.65" y1="291.65" x2="469.22" y2="292.52" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="469.22" cy="292.52" r="2.5" fill="#1a7f37"/>
+<line x1="469.22" y1="292.52" x2="504.78" y2="294.34" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="504.78" cy="294.34" r="2.5" fill="#1a7f37"/>
+<line x1="504.78" y1="294.34" x2="540.35" y2="296.80" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="540.35" cy="296.8" r="2.5" fill="#1a7f37"/>
+<line x1="540.35" y1="296.80" x2="575.91" y2="295.21" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="575.91" cy="295.21" r="2.5" fill="#1a7f37"/>
+<line x1="575.91" y1="295.21" x2="611.48" y2="290.93" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="611.48" cy="290.93" r="2.5" fill="#1a7f37"/>
+<line x1="611.48" y1="290.93" x2="647.04" y2="298.40" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="647.04" cy="298.4" r="2.5" fill="#1a7f37"/>
+<line x1="647.04" y1="298.40" x2="682.61" y2="293.18" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="682.61" cy="293.18" r="2.5" fill="#1a7f37"/>
+<line x1="682.61" y1="293.18" x2="718.17" y2="291.00" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="718.17" cy="291.0" r="2.5" fill="#1a7f37"/>
+<line x1="718.17" y1="291.00" x2="753.74" y2="291.80" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="753.74" cy="291.8" r="2.5" fill="#1a7f37"/>
+<line x1="753.74" y1="291.80" x2="789.30" y2="295.57" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="789.3" cy="295.57" r="2.5" fill="#1a7f37"/>
+<line x1="789.30" y1="295.57" x2="824.87" y2="295.50" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="824.87" cy="295.5" r="2.5" fill="#1a7f37"/>
+<line x1="824.87" y1="295.50" x2="860.43" y2="297.53" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="860.43" cy="297.53" r="2.5" fill="#1a7f37"/>
+<line x1="860.43" y1="297.53" x2="896.00" y2="296.51" stroke="#1a7f37" stroke-width="2" stroke-linecap="round"/>
+<circle cx="896.0" cy="296.51" r="2.5" fill="#1a7f37"/>
 <text x="78" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">24h ago</text>
 <text x="896" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">Now</text>
 <line x1="24" y1="369" x2="896" y2="369" stroke="#d0d7de"/>
 <text x="24" y="386" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">External monitor · every 5 min (best effort)</text>
-<text x="896" y="386" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">Updated: 2027-01-01 05:50 UTC</text>
+<text x="896" y="386" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">Updated: 2027-01-01 05:55 UTC</text>
 </svg>
